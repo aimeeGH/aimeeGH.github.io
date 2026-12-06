@@ -41,6 +41,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
     (() => {
+      try {
+        const savedTheme = localStorage.getItem('aimee-theme');
+        document.documentElement.dataset.theme = savedTheme === 'dark' || savedTheme === 'light'
+          ? savedTheme
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch (e) {}
       const holidayStartsAt = new Date(2026, 11, 1);
       const holidayEndsAt = new Date(2027, 0, 1);
       const updateHolidayTheme = () => {
@@ -70,15 +76,26 @@
       --button-text: #ffffff;
     }
     :root.holiday-theme {
-      --sage: #b4d2ad;
-      --sage-light: #35483b;
-      --sage-mid: #66836b;
-      --text: #fff5ec;
-      --text-muted: #e7cfd0;
-      --border: rgba(255,245,236,0.16);
-      --bg: #632d3d;
-      --card-bg: #744354;
-      --button-text: #233b2a;
+      --sage: #1f6b45;
+      --sage-light: #f1ead6;
+      --sage-mid: #c9a64a;
+      --text: #1d2a22;
+      --text-muted: #5f6b63;
+      --border: rgba(31,107,69,0.16);
+      --bg: #fbf6ec;
+      --card-bg: #ffffff;
+      --button-text: #ffffff;
+    }
+    :root.holiday-theme[data-theme="dark"] {
+      --sage: #e8c264;
+      --sage-light: #8e1b2e;
+      --sage-mid: #b8963e;
+      --text: #fdf6e3;
+      --text-muted: #c9d8cc;
+      --border: rgba(232,194,100,0.22);
+      --bg: #0f3b2a;
+      --card-bg: #17503a;
+      --button-text: #0f3b2a;
     }
     body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
     .container { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 0 1.5rem; }
@@ -89,6 +106,7 @@
       text-shadow: 0 1px 5px rgba(255,255,255,0.9);
       animation: site-snowfall var(--duration) linear var(--delay, 0s) both;
     }
+    :root[data-theme="dark"] .site-snowflake { color: rgba(255,255,255,0.7); }
     :root:not(.holiday-theme) .site-snowfall,
     :root:not(.holiday-theme) .holiday-lights { display: none; }
     @keyframes site-snowfall {
@@ -99,13 +117,14 @@
       100% { top: var(--land-y); opacity: 0.72; transform: translateX(calc(var(--drift) * -0.5)) rotate(360deg); }
     }
     .holiday-lights { position: absolute; z-index: 2; top: 0; left: 0; display: block; width: 100%; height: 42px; overflow: visible; pointer-events: none; }
-    .lights-wire { fill: none; stroke: #53654f; stroke-width: 1.7; stroke-linecap: round; }
+    .lights-wire { fill: none; stroke: #9c8448; stroke-width: 1.7; stroke-linecap: round; }
     .holiday-bulb { animation: holiday-glow 2.8s ease-in-out var(--light-delay) infinite alternate; }
     .holiday-bulb.red { color: #ff3b4f; }
     .holiday-bulb.green { color: #20c45a; }
     .holiday-bulb.gold { color: #ffc629; }
-    .holiday-bulb.blue { color: #12a9e8; }
-    .bulb-lead { stroke: #53654f; stroke-width: 1.4; }
+    .holiday-bulb.warm { color: #12a9e8; }
+    :root[data-theme="dark"] .holiday-bulb.warm { color: #fff1c9; }
+    .bulb-lead { stroke: #9c8448; stroke-width: 1.4; }
     .bulb-glass { fill: currentColor; stroke: currentColor; stroke-width: 0.7; filter: drop-shadow(0 0 5px currentColor); }
     @keyframes holiday-glow {
       from { opacity: 0.68; filter: brightness(0.9); }
@@ -212,6 +231,12 @@
   color: #dc2626; 
 }
 
+:root.holiday-theme .status-in-progress { background: #f6ecd0; color: #8a6414; }
+:root.holiday-theme .status-ideating { background: #f9dfe2; color: #a3172f; }
+:root.holiday-theme[data-theme="dark"] .status-in-progress { background: rgba(232,194,100,0.16); color: #f0cf7a; }
+:root.holiday-theme[data-theme="dark"] .status-ideating { background: #8e1b2e; color: #ffc9d1; }
+:root.holiday-theme .location-bubble { background: rgba(232,194,100,0.12); border-color: rgba(232,194,100,0.35); }
+
 
 
     
@@ -284,11 +309,11 @@
             <g class="holiday-bulb red" style="--light-delay: 0s" transform="translate(30 17)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
             <g class="holiday-bulb gold" style="--light-delay: .4s" transform="translate(88 25)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
             <g class="holiday-bulb green" style="--light-delay: .8s" transform="translate(148 15)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
-            <g class="holiday-bulb blue" style="--light-delay: 1.2s" transform="translate(208 17)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
+            <g class="holiday-bulb warm" style="--light-delay: 1.2s" transform="translate(208 17)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
             <g class="holiday-bulb red" style="--light-delay: .2s" transform="translate(268 24)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
             <g class="holiday-bulb gold" style="--light-delay: .6s" transform="translate(328 25)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
             <g class="holiday-bulb green" style="--light-delay: 1s" transform="translate(390 10)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
-            <g class="holiday-bulb blue" style="--light-delay: 1.4s" transform="translate(450 8)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
+            <g class="holiday-bulb warm" style="--light-delay: 1.4s" transform="translate(450 8)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
             <g class="holiday-bulb red" style="--light-delay: .3s" transform="translate(510 14)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
             <g class="holiday-bulb gold" style="--light-delay: .7s" transform="translate(570 24)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
             <g class="holiday-bulb green" style="--light-delay: 1.1s" transform="translate(630 26)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
