@@ -20,6 +20,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet" />
 <style>
 :root{--ink:#292722;--paper:#fbf8f0;--card:#fffdf8;--line:#ded8cc;--red:#a9504d;--green:#56715d;--yellow:#c99f4d;--muted:#6b665d}
+:root[data-theme="dark"]{--ink:#f3f1e9;--paper:#151716;--card:#202320;--line:rgba(243,241,233,.16);--muted:#b8bdb7;--green:#8fc09a;--red:#e8908a;--yellow:#e3c07a}
+:root[data-theme="dark"] .tab.active,:root[data-theme="dark"] .primary,:root[data-theme="dark"] .basis button[aria-pressed="true"]{color:#151716}
+:root[data-theme="dark"] .disclaimer{color:#a3a8a2}
+:root[data-theme="dark"] .money span{color:#a3a8a2}
+:root[data-theme="dark"] .error{color:#ff9d97}
+:root[data-theme="dark"] .needle{box-shadow:0 0 0 2px rgba(21,23,22,.7)}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at 12% 5%,rgba(169,80,77,.07),transparent 27%),radial-gradient(circle at 88% 82%,rgba(86,113,93,.09),transparent 28%),var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E")}
@@ -56,6 +62,7 @@ h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;margin:0 0 12p
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:620px){.split{grid-template-columns:1fr}.card{border-radius:20px;padding:24px 20px}.afford-head{align-items:start;flex-direction:column;gap:6px}.afford-grid{grid-template-columns:1fr}.tab{font-size:11px;padding:10px 3px}.actions{margin-top:22px}.top{grid-template-columns:auto 1fr}.top .brand{text-align:right}.top .spacer{display:none}}
 </style>
+  <script src="theme-toggle.js"></script>
 </head>
 <body>
 <main class="app">
@@ -143,7 +150,6 @@ h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;margin:0 0 12p
   <div class="sr-only" aria-live="polite" id="announcer"></div>
 </main>
 
-<script src="theme-toggle.js" defer></script>
 <script>
 const $=id=>document.getElementById(id);
 // Whole dollars for estimates; exact=true keeps cents when the amount has them

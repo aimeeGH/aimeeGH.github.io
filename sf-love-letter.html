@@ -129,6 +129,7 @@
     .letter .signature { font-style: normal; font-weight: 500; letter-spacing: 0.08em; color: var(--sage); }
     .letter .ending { text-align: center; font-style: italic; color: var(--sage); margin: 2.5rem 0; }
   </style>
+  <script src="theme-toggle.js"></script>
 </head>
 <body>
   <div class="container">
@@ -198,6 +199,5 @@
     }, { threshold: 0.1 });
     document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
   </script>
-  <script src="theme-toggle.js" defer></script>
 </body>
 </html>

@@ -18,8 +18,8 @@
   --surface2: #181818;
   --border: #222;
   --border2: #2e2e2e;
-  --muted: #555;
-  --dim: #888;
+  --muted: #8a8a8a;
+  --dim: #b0b0b0;
   --text: #f0f0f0;
   --white: #fff;
   --green: #4eca87;
@@ -164,7 +164,7 @@ body {
 
 .cost-input:focus { border-bottom-color: var(--dim); }
 .cost-input::placeholder { color: var(--border2); }
-.cost-note { font-size: 12px; color: var(--border2); margin-bottom: 2rem; margin-top: .4rem; }
+.cost-note { font-size: 12px; color: var(--muted); margin-bottom: 2rem; margin-top: .4rem; }
 
 /* ── Rate inputs ── */
 .rate-block { margin-bottom: 1.75rem; }
@@ -287,7 +287,7 @@ body {
 .live-preview.under { border-color: var(--red-border); }
 
 .preview-label { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
-.preview-sub { font-size: 11px; color: var(--border2); margin-top: 2px; }
+.preview-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
 .preview-num {
   font-family: 'Bebas Neue', sans-serif;
@@ -450,7 +450,7 @@ body {
 /* Disclaimer */
 .disc {
   font-size: 11px;
-  color: var(--border2);
+  color: var(--muted);
   text-align: center;
   line-height: 1.6;
   padding: 0 1rem 2rem;
@@ -465,6 +465,7 @@ body {
 .nav-row .pill-btn.back { flex: 0 0 52px; font-size: 18px; padding: 14px 0; }
 
 </style>
+  <script src="../theme-toggle.js"></script>
 </head>
 <body>
 <div class="shell">
@@ -645,7 +646,6 @@ body {
 
 </div>
 
-<script src="../theme-toggle.js" defer></script>
 <script>
 const WEEKS = 4;
 

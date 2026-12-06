@@ -1,4 +1,7 @@
 (() => {
+  // Equinox has its own always-dark design; leave it alone.
+  if (location.pathname.includes('/equinox/')) return;
+
   const STORAGE_KEY = 'aimee-theme';
 
   const setTheme = (theme) => {
@@ -50,7 +53,6 @@
     :root[data-theme="dark"] .now-card,
     :root[data-theme="dark"] .project-card,
     :root[data-theme="dark"] .writing-card,
-    :root[data-theme="dark"] .subject-tile,
     :root[data-theme="dark"] .estimator-card,
     :root[data-theme="dark"] .approach-item,
     :root[data-theme="dark"] .split-card,
@@ -62,7 +64,6 @@
     :root[data-theme="dark"] .now-card,
     :root[data-theme="dark"] .project-card,
     :root[data-theme="dark"] .writing-card,
-    :root[data-theme="dark"] .subject-tile-sage,
     :root[data-theme="dark"] .estimator-card,
     :root[data-theme="dark"] .split-card,
     :root[data-theme="dark"] .joint,
@@ -111,8 +112,7 @@
   `;
   document.head.appendChild(style);
 
-  const isEquinox = location.pathname.includes('/equinox/');
-  if (!isEquinox) {
+  const addToggleButton = () => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'theme-toggle';
@@ -150,5 +150,11 @@
     }
 
     setTheme(document.documentElement.dataset.theme || preferred);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addToggleButton);
+  } else {
+    addToggleButton();
   }
 })();
