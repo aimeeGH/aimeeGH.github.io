@@ -103,12 +103,18 @@
       cursor: pointer;
       transition: background .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
     }
+    /* Accent background instead of white: sage on regular pages, holiday colors on the homepage */
+    .theme-toggle { background: #dde8dd; color: #3d6b45; border-color: transparent; }
+    :root[data-theme="dark"] .theme-toggle { background: #2f4a35; color: #b9d8ba; }
+    :root.holiday-theme .theme-toggle { background: #ecdfbb; color: #1f6b45; }
+    :root.holiday-theme[data-theme="dark"] .theme-toggle { background: rgba(232,194,100,0.14); color: #e8c264; border-color: rgba(232,194,100,0.35); }
     .theme-toggle:hover { transform: translateY(-1px); border-color: var(--sage); }
     .theme-toggle:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
     .theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .theme-toggle .moon-icon { display: none; }
-    :root[data-theme="dark"] .theme-toggle .sun-icon { display: none; }
-    :root[data-theme="dark"] .theme-toggle .moon-icon { display: block; }
+    /* Show the mode you'll switch to: moon in light mode, sun in dark mode */
+    .theme-toggle .sun-icon { display: none; }
+    :root[data-theme="dark"] .theme-toggle .moon-icon { display: none; }
+    :root[data-theme="dark"] .theme-toggle .sun-icon { display: block; }
   `;
   document.head.appendChild(style);
 
