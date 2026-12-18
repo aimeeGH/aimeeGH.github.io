@@ -38,7 +38,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
     (() => {
       try {
@@ -171,6 +171,19 @@
     @keyframes caret-blink { 50% { opacity: 0; } }
     .typewriter.done::after { animation: none; opacity: 0; transition: opacity 0.6s ease; }
     .section { margin-bottom: 3rem; }
+    .greeting-video { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; padding: 0; border-radius: 12px; overflow: hidden; cursor: pointer; background: #000; }
+    .greeting-video img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+    .greeting-video:hover img { transform: scale(1.03); }
+    .greeting-title { position: relative; width: fit-content; margin: 0 auto 0.6rem; text-align: center; font-family: 'Great Vibes', cursive; font-weight: 400; font-size: clamp(34px, 7vw, 56px); line-height: 1.2; padding: 0 0.5rem;
+      background: linear-gradient(110deg, #8a6212 0%, #c9971f 20%, #f7e08a 35%, #fffbe6 45%, #e2b13c 55%, #a8781a 75%, #f2d27a 90%, #8a6212 100%);
+      background-size: 250% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 6px rgba(240, 196, 80, 0.45)); }
+    .jp-flag { display: inline-block; height: 0.5em; width: auto; vertical-align: 0.1em; margin: 0 0.15em; border-radius: 2px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.25); }
+    .greeting-play { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; background: rgba(0,0,0,0.55); display: grid; place-items: center; transition: background 0.2s, transform 0.2s; }
+    .greeting-play svg { width: 26px; height: 26px; fill: #fff; margin-left: 4px; }
+    .greeting-video:hover .greeting-play { background: #c0392b; transform: translate(-50%, -50%) scale(1.06); }
+    .greeting-video:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
+    .greeting-iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; }
     .section-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.25rem; padding-bottom: 0.6rem; border-bottom: 0.5px solid var(--border); }
     .section-title { font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
     .section-link { font-size: 12px; color: var(--sage); text-decoration: none; }
@@ -300,7 +313,7 @@
             </svg>
             Seattle, WA
           </div>
-          <h1 class="typewriter-line">Hi, I'm Aimee, and I'm <span class="typewriter" data-words='["building a corner of the internet that&#39;s actually mine.", "the daughter of hardworking immigrants.", "Central Valley Grown.", "a UCLA Stats grad.", "an ex-consultant working in tech.", "definitely drinking coconut water right now.",  "a math tutor.", "a pianist.", "happy you&#39;re here!"]' data-links='{"a math tutor": "tutoring", "a pianist": "https://youtu.be/m79adbRyPMc?si=fe9FTtP1mb2oJG4A"}'>building a corner of the internet that's actually mine.</span></h1>
+          <h1 class="typewriter-line">Hi, I'm Aimee, and I am <span class="typewriter" data-words='["building a corner of the internet that&#39;s actually mine.", "the daughter of hardworking immigrants.", "Central Valley Grown.", "a UCLA Stats grad.", "an ex-consultant working at a tech startup.", "definitely drinking coconut water right now.",  "a math tutor.", "a pianist.", "happy you&#39;re here!"]' data-links='{"a math tutor": "tutoring", "a pianist": "https://youtu.be/m79adbRyPMc?si=fe9FTtP1mb2oJG4A"}'>building a corner of the internet that's actually mine.</span></h1>
           <p> Social media should be about connection and creativity; not ads and algorithms. Building what my ideal social media looks like, one digital footprint at a time. </p>
         </div>
         <div class="hero-photo-wrap">
@@ -321,6 +334,14 @@
           </svg>
         </div>
       </div>
+    </section>
+
+  <section class="section fade-in" id="greetings">
+      <h2 class="greeting-title"><svg class="jp-flag" viewBox="0 0 30 20" role="img" aria-label="Japanese flag"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg> Season's Greetings from Japan! <svg class="jp-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg></h2>
+      <button type="button" class="greeting-video" data-video-id="BCFPkQggMfk" aria-label="Play video: Season's Greetings from Japan">
+        <img src="https://i.ytimg.com/vi/BCFPkQggMfk/maxresdefault.jpg" alt="" loading="lazy" />
+        <span class="greeting-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+      </button>
     </section>
 
   <section class="section fade-in" id="now">
@@ -553,5 +574,18 @@
     setTimeout(tick, holdFor(0));
   });
 </script>
+  <script>
+    document.querySelectorAll('.greeting-video').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var iframe = document.createElement('iframe');
+        iframe.className = 'greeting-iframe';
+        iframe.src = 'https://www.youtube-nocookie.com/embed/' + btn.dataset.videoId + '?autoplay=1&rel=0';
+        iframe.title = "Season's Greetings from Japan";
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        btn.replaceWith(iframe);
+      });
+    });
+  </script>
 </body>
 </html>
