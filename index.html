@@ -335,7 +335,7 @@
       </div>
     </section>
 
-  <section class="section fade-in" id="greetings" style="container-type: inline-size;">
+  <section class="section fade-in" id="greetings" style="container-type: inline-size; overflow-x: clip;">
       <h2 class="greeting-title"><svg class="jp-flag" viewBox="0 0 30 20" role="img" aria-label="Japanese flag"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg> Season's Greetings from Japan! <svg class="jp-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg></h2>
       <button type="button" class="greeting-video" data-video-id="BCFPkQggMfk" aria-label="Play video: Season's Greetings from Japan">
         <img src="https://i.ytimg.com/vi/BCFPkQggMfk/maxresdefault.jpg" alt="" loading="lazy" />
@@ -575,18 +575,26 @@
 </script>
   <script>
     // Scale the greeting so it fills exactly one line at any screen width.
+    // Scales from the current size (text width is proportional to font size),
+    // so the title never temporarily overflows the page, and only re-runs
+    // when the section's width actually changes (not on iOS URL-bar resizes).
     (function () {
       var title = document.querySelector('.greeting-title');
       if (!title) return;
-      function fit() {
-        var box = title.parentElement.clientWidth * 0.96;
-        title.style.fontSize = '100px';
+      var section = title.parentElement;
+      var lastWidth = 0;
+      function fit(force) {
+        var cw = section.clientWidth;
+        if (!cw || (!force && cw === lastWidth)) return;
+        lastWidth = cw;
+        var current = parseFloat(getComputedStyle(title).fontSize);
         var w = title.scrollWidth;
-        if (w) title.style.fontSize = (100 * box / w) + 'px';
+        if (!w || !current) return;
+        title.style.fontSize = (current * cw * 0.96 / w).toFixed(2) + 'px';
       }
-      fit();
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-      window.addEventListener('resize', fit);
+      fit(true);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(true); });
+      if ('ResizeObserver' in window) new ResizeObserver(function () { fit(false); }).observe(section);
     })();
     document.querySelectorAll('.greeting-video').forEach(function (btn) {
       btn.addEventListener('click', function () {
