@@ -1,3 +1,21 @@
+// Keep the footer copyright year current, rolling over at midnight Pacific Time.
+(() => {
+  const updateCopyrightYear = () => {
+    const pacificYear = Number(
+      new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric' }).format(new Date())
+    );
+    const year = Math.max(2026, pacificYear);
+    document.querySelectorAll('.footer-left').forEach((el) => {
+      el.textContent = el.textContent.replace(/©\s*\d{4}/, `© ${year}`);
+    });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', updateCopyrightYear);
+  } else {
+    updateCopyrightYear();
+  }
+})();
+
 (() => {
   // Equinox has its own always-dark design; leave it alone.
   if (location.pathname.includes('/equinox/')) return;
@@ -108,6 +126,8 @@
     :root[data-theme="dark"] .theme-toggle { background: #2f4a35; color: #b9d8ba; }
     :root.holiday-theme .theme-toggle { background: #ecdfbb; color: #1f6b45; }
     :root.holiday-theme[data-theme="dark"] .theme-toggle { background: rgba(232,194,100,0.14); color: #e8c264; border-color: rgba(232,194,100,0.35); }
+    /* From Jan 2 (homepage) in dark mode: the regular sage toggle again */
+    :root.holiday-theme.new-year:not(.new-years-day)[data-theme="dark"] .theme-toggle { background: #2f4a35; color: #b9d8ba; border-color: transparent; }
     .theme-toggle:hover { transform: translateY(-1px); border-color: var(--sage); }
     .theme-toggle:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
     .theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

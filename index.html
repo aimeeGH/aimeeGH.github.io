@@ -47,8 +47,28 @@
           ? savedTheme
           : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       } catch (e) {}
+      // Previews: add ?preview=newyear (New Year's Day) or ?preview=jan2 (Jan 2 onward) to the address.
+      const preview = new URLSearchParams(location.search).get('preview');
+      // Midnight on Jan 1, 2027 in Pacific Time (08:00 UTC): swap the Season's Greetings video for the New Year photo.
+      const newYearAt = new Date('2027-01-01T08:00:00Z');
+      // Midnight on Jan 2, 2027 Pacific Time: the black New Year's Day backdrop ends.
+      const newYearsDayEndsAt = new Date('2027-01-02T08:00:00Z');
+      const updateNewYear = () => {
+        const now = new Date();
+        const isNewYear = preview === 'newyear' || preview === 'jan2' || now >= newYearAt;
+        const isNewYearsDay = preview ? preview === 'newyear' : now >= newYearAt && now < newYearsDayEndsAt;
+        document.documentElement.classList.toggle('new-year', isNewYear);
+        document.documentElement.classList.toggle('new-years-day', isNewYearsDay);
+        document.dispatchEvent(new Event('greetingchange'));
+        const nextChange = now < newYearAt ? newYearAt : now < newYearsDayEndsAt ? newYearsDayEndsAt : null;
+        if (nextChange && !preview) {
+          window.setTimeout(updateNewYear, Math.min(nextChange.getTime() - now.getTime(), 2147000000));
+        }
+      };
+      updateNewYear();
       const holidayStartsAt = new Date(2026, 11, 1);
-      const holidayEndsAt = new Date(2027, 0, 1);
+      // Snow, lights and holiday colors stay on until midnight Apr 1, 2027 Pacific Time (07:00 UTC).
+      const holidayEndsAt = new Date('2027-04-01T07:00:00Z');
       const updateHolidayTheme = () => {
         const now = new Date();
         const isHolidaySeason = now >= holidayStartsAt && now < holidayEndsAt;
@@ -96,6 +116,25 @@
       --bg: #0f3b2a;
       --card-bg: #17503a;
       --button-text: #0f3b2a;
+    }
+    /* From Jan 2: the regular dark mode (soft off-black, sage green accents); snow stays until the holiday theme ends */
+    :root.holiday-theme.new-year:not(.new-years-day)[data-theme="dark"] {
+      --sage: #9ab69b;
+      --sage-light: #26382b;
+      --sage-mid: #5f7864;
+      --border: rgba(243,241,233,.14);
+      --text: #f3f1e9;
+      --text-muted: #b8bdb7;
+      --bg: #151716;
+      --card-bg: #202320;
+      --button-text: #151716;
+    }
+    /* New Year's Day only: a deeper black */
+    :root.holiday-theme.new-years-day[data-theme="dark"] {
+      --text-muted: #c4c4c4;
+      --bg: #0b0b0c;
+      --card-bg: #1c1c1e;
+      --button-text: #0b0b0c;
     }
     body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
     .container { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 0 1.5rem; }
@@ -177,12 +216,17 @@
     .greeting-title { position: relative; width: fit-content; margin: 0 auto 0.6rem; text-align: center; font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 6.2cqi; white-space: nowrap; line-height: 1.2;
       background: linear-gradient(110deg, #8a6212 0%, #c9971f 20%, #f7e08a 35%, #fffbe6 45%, #e2b13c 55%, #a8781a 75%, #f2d27a 90%, #8a6212 100%);
       background-size: 250% auto; -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .greeting-title-silver { background-image: linear-gradient(110deg, #4f5761 0%, #8d96a0 20%, #d9dee4 35%, #f7f9fb 45%, #aab2bb 55%, #69727c 75%, #c9cfd6 90%, #4f5761 100%); }
     .jp-flag { display: inline-block; height: 0.5em; width: auto; vertical-align: 0.1em; margin: 0 0.15em; border-radius: 2px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.25); }
     .greeting-play { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; background: rgba(0,0,0,0.55); display: grid; place-items: center; transition: background 0.2s, transform 0.2s; }
     .greeting-play svg { width: 26px; height: 26px; fill: #fff; margin-left: 4px; }
     .greeting-video:hover .greeting-play { background: #c0392b; transform: translate(-50%, -50%) scale(1.06); }
     .greeting-video:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
     .greeting-iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; }
+    .greeting-newyear { display: none; }
+    :root.new-year .greeting-newyear { display: block; }
+    :root.new-year .greeting-seasons { display: none; }
+    .greeting-photo { display: block; width: 100%; height: auto; border-radius: 12px; }
     .section-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.25rem; padding-bottom: 0.6rem; border-bottom: 0.5px solid var(--border); }
     .section-title { font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
     .section-link { font-size: 12px; color: var(--sage); text-decoration: none; }
@@ -248,6 +292,10 @@
 :root.holiday-theme[data-theme="dark"] .status-in-progress { background: rgba(232,194,100,0.16); color: #f0cf7a; }
 :root.holiday-theme[data-theme="dark"] .status-ideating { background: #8e1b2e; color: #ffc9d1; }
 :root.holiday-theme .location-bubble { background: rgba(232,194,100,0.12); border-color: rgba(232,194,100,0.35); }
+/* From Jan 2 in dark mode: back to the regular (non-holiday) accents */
+:root.holiday-theme.new-year:not(.new-years-day)[data-theme="dark"] .status-in-progress { background: #fef3c7; color: #b45309; }
+:root.holiday-theme.new-year:not(.new-years-day)[data-theme="dark"] .status-ideating { background: #fee2e2; color: #dc2626; }
+:root.holiday-theme.new-year:not(.new-years-day)[data-theme="dark"] .location-bubble { background: var(--sage-light); border-color: var(--sage-mid); }
 
 
 
@@ -336,11 +384,17 @@
     </section>
 
   <section class="section fade-in" id="greetings" style="container-type: inline-size; overflow-x: clip;">
-      <h2 class="greeting-title"><svg class="jp-flag" viewBox="0 0 30 20" role="img" aria-label="Japanese flag"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg> Season's Greetings from Japan! <svg class="jp-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg></h2>
-      <button type="button" class="greeting-video" data-video-id="BCFPkQggMfk" aria-label="Play video: Season's Greetings from Japan">
-        <img src="https://i.ytimg.com/vi/BCFPkQggMfk/maxresdefault.jpg" alt="" loading="lazy" />
-        <span class="greeting-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-      </button>
+      <div class="greeting-seasons">
+        <h2 class="greeting-title"><svg class="jp-flag" viewBox="0 0 30 20" role="img" aria-label="Japanese flag"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg> Season's Greetings from Japan! <svg class="jp-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg></h2>
+        <button type="button" class="greeting-video" data-video-id="BCFPkQggMfk" aria-label="Play video: Season's Greetings from Japan">
+          <img src="https://i.ytimg.com/vi/BCFPkQggMfk/maxresdefault.jpg" alt="" loading="lazy" />
+          <span class="greeting-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        </button>
+      </div>
+      <div class="greeting-newyear">
+        <h2 class="greeting-title greeting-title-silver" data-fill="0.55">Happy New Year!</h2>
+        <img class="greeting-photo" src="images/happy-new-year-2027.jpg" width="1600" height="1067" alt="&quot;let's do serious faces&quot; - Aimee" loading="lazy" />
+      </div>
     </section>
 
   <section class="section fade-in" id="now">
@@ -579,20 +633,24 @@
     // so the title never temporarily overflows the page, and only re-runs
     // when the section's width actually changes (not on iOS URL-bar resizes).
     (function () {
-      var title = document.querySelector('.greeting-title');
-      if (!title) return;
-      var section = title.parentElement;
+      var section = document.getElementById('greetings');
+      if (!section) return;
+      var titles = section.querySelectorAll('.greeting-title');
       var lastWidth = 0;
       function fit(force) {
         var cw = section.clientWidth;
         if (!cw || (!force && cw === lastWidth)) return;
         lastWidth = cw;
-        var current = parseFloat(getComputedStyle(title).fontSize);
-        var w = title.scrollWidth;
-        if (!w || !current) return;
-        title.style.fontSize = (current * cw * 0.96 / w).toFixed(2) + 'px';
+        titles.forEach(function (title) {
+          var current = parseFloat(getComputedStyle(title).fontSize);
+          var w = title.scrollWidth;
+          if (!w || !current) return; // hidden title: fitted when it appears
+          var fill = parseFloat(title.dataset.fill) || 0.96;
+          title.style.fontSize = (current * cw * fill / w).toFixed(2) + 'px';
+        });
       }
       fit(true);
+      document.addEventListener('greetingchange', function () { fit(true); });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(true); });
       if ('ResizeObserver' in window) new ResizeObserver(function () { fit(false); }).observe(section);
     })();
