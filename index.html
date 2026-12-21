@@ -315,10 +315,12 @@
     @media (max-width: 560px) {
       .hero-layout { grid-template-columns: 1fr; }
       .hero-photo-wrap { aspect-ratio: 4 / 3; }
-      .now-layout { grid-template-columns: 1fr; }
+      .now-layout { grid-template-columns: minmax(0, 1fr); }
       .now-embed iframe { height: 352px; }
-      .now-grid { grid-template-columns: repeat(3, 1fr); }
-      .now-grid .now-card { aspect-ratio: 1; }
+      /* minmax(0, 1fr): the three cards always share the screen width equally and never push the page wider */
+      .now-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      /* Square when the text fits; on narrow phones a card grows taller (not wider), and all three stay the same height */
+      .now-grid .now-card { aspect-ratio: 1; min-width: 0; justify-self: stretch; align-self: stretch; padding: 0.75rem 0.625rem; overflow-wrap: anywhere; }
       .projects-grid { grid-template-columns: 1fr; }
       .writing-grid { grid-auto-columns: 72%; margin: -4px -1.5rem -14px; padding: 4px 1.5rem 14px; scroll-padding: 0 1.5rem; }
       .nav-links { gap: 1rem; }

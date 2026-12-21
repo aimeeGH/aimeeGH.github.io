@@ -161,9 +161,10 @@
       item.appendChild(button);
       navLinks.appendChild(item);
       if (!document.querySelector('#theme-toggle-layout')) {
+        // Phones and narrow windows (≤560px): name on its own line, links + toggle spread evenly on one row below.
         const layout = document.createElement('style');
         layout.id = 'theme-toggle-layout';
-        layout.textContent = `.nav-links { align-items:center; } .theme-toggle-item { display:flex; align-items:center; } @media (max-width:560px) { .nav-links { flex-wrap:wrap; justify-content:flex-end; } }`;
+        layout.textContent = `.nav-links { align-items:center; } .theme-toggle-item { display:flex; align-items:center; } @media (max-width:560px) { nav { flex-wrap:wrap; row-gap:0.75rem; } .nav-name { white-space:nowrap; } nav .nav-links { flex:1 0 100%; flex-wrap:nowrap; justify-content:space-between; gap:0.5rem; } }`;
         document.head.appendChild(layout);
       }
     } else {
