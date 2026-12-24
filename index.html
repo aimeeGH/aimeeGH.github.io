@@ -250,6 +250,8 @@
     .writing-card { display: flex; flex-direction: column; background: var(--card-bg); border: 0.5px solid var(--border); border-radius: 12px; overflow: hidden; text-decoration: none; color: inherit; transition: transform 0.2s ease, box-shadow 0.2s ease; }
     .writing-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
     .writing-card-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: linear-gradient(135deg, var(--sage-light), var(--sage-mid)); }
+    /* Black-on-white drawings: flip to light ink on a dark card in dark mode; hue-rotate keeps the red copyright red */
+    :root[data-theme="dark"] .line-art { filter: invert(0.87) hue-rotate(180deg); }
     .writing-card-body { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem 0.875rem 0.875rem; flex: 1; }
     .writing-card-title { font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--text); }
     .writing-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
@@ -431,6 +433,13 @@
         <span class="section-title">Writing</span>
       </div>
       <div class="writing-grid">
+        <a href="fulfillment-maxxing" class="writing-card">
+          <img src="images/2026-vibes-card.jpg" alt="Hand-drawn graph of Aimee Xu’s 2026 vibes, dipping mid-year and ending on a high" class="writing-card-photo line-art" width="640" height="480" loading="lazy" decoding="async" />
+          <div class="writing-card-body">
+            <span class="writing-card-title">Fulfillment-maxxing</span>
+            <span class="writing-card-meta"><span class="writing-tag">Essay</span><span class="writing-card-date">Dec 2026</span></span>
+          </div>
+        </a>
         <a href="france2026" class="writing-card">
           <img src="images/paris-opera-card.jpg" alt="Rooftop view of the Palais Garnier and Paris skyline with the Eiffel Tower" class="writing-card-photo" width="640" height="480" loading="lazy" decoding="async" />
           <div class="writing-card-body">
