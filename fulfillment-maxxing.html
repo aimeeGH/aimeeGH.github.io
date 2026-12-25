@@ -71,6 +71,13 @@
     }
     .prose p { margin-bottom: 1.5rem; }
     .prose ul { padding-left: 1.25rem; margin-bottom: 1.5rem; }
+    .prose .callout {
+      background: var(--sage-light); border: 0.5px solid var(--sage-mid); border-radius: 12px;
+      padding: 1.25rem 1.5rem 1.25rem 2.75rem; margin: 0 0 1.5rem;
+    }
+    .callout li { padding-left: 0.4rem; }
+    .callout li + li { margin-top: 0.5rem; }
+    .callout li::marker { font-family: 'Lora', serif; font-weight: 500; color: var(--sage); }
     .prose em { font-style: italic; }
     .prose strong { font-weight: 500; }
     .photo { margin: 0 0 2rem; }
@@ -78,6 +85,22 @@
     /* Black-on-white drawings: flip to light ink on a dark card in dark mode; hue-rotate keeps the red copyright red */
     :root[data-theme="dark"] .line-art { filter: invert(0.87) hue-rotate(180deg); }
     .photo figcaption { font-family: 'Lora', serif; font-style: italic; font-size: 14px; color: var(--text-muted); text-align: center; margin-top: 0.75rem; }
+
+    .toc {
+      background: var(--sage-light);
+      border: 0.5px solid var(--sage-mid);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    .toc-label {
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--sage); margin-bottom: 0.75rem;
+    }
+    .toc-links { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+    .toc-links a { font-size: 14px; color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+    .toc-links a:hover { color: var(--sage); }
 
     footer {
       padding: 1.5rem 0; border-top: 0.5px solid var(--border);
@@ -101,18 +124,18 @@
 <body>
   <div class="container">
     <nav>
-      <a href="index.html" class="nav-name">Aimee Xu</a>
+      <a href="/" class="nav-name">Aimee Xu</a>
       <ul class="nav-links">
-        <li><a href="index.html#about">About</a></li>
+        <li><a href="/#about">About</a></li>
         <li><a href="tutoring">Tutoring</a></li>
-        <li><a href="blog.html">Writing</a></li>
-        <!-- <li><a href="piano.html">Piano</a></li> -->
-        <li><a href="index.html#projects">Projects</a></li>
-        <li><a href="index.html#contact">Contact</a></li>
+        <li><a href="blog">Writing</a></li>
+        <!-- <li><a href="piano">Piano</a></li> -->
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/#contact">Contact</a></li>
       </ul>
     </nav>
 
-    <a href="blog.html" class="back-link">← All posts</a>
+    <a href="blog" class="back-link">← All posts</a>
 
     <div class="article-header fade-in">
       <span class="article-tag">Essay</span>
@@ -123,8 +146,20 @@
       </div>
     </div>
 
+    <div class="toc">
+      <div class="toc-label">Table of Contents</div>
+      <ul class="toc-links">
+        <li><a href="#graph">Graph of my year</a></li>
+        <li><a href="#2019">Was 2019 the last normal year?</a></li>
+        <li><a href="#past-self">Mourning my past self</a></li>
+        <li><a href="#fulfillment">Fulfillment-maxxing</a></li>
+        <li><a href="#chips">Chips, anyone?</a></li>
+        <li><a href="#the-point">What is the point of anything anymore?</a></li>
+      </ul>
+    </div>
+
     <div class="prose fade-in">
-      <h2>Graph of my year</h2>
+      <h2 id="graph">Graph of my year</h2>
 
       <figure class="photo">
         <img class="line-art" src="images/2026-vibes.png" alt="Hand-drawn graph by Aimee Xu titled 2026, with vibes on the vertical axis. The line starts high with a going away party, then slides down through moving from SF, a Seahawks win, skiing, the U.K., moving into a new apartment, turning 24, wakeboarding in NYC, and an LA concert. It bottoms out below the axis at “upset, burnout, unfulfilled, uninspired,” then shoots up through a Noah Kahan concert, Paris, Japan, and a new job to “ending this year on a high!”" width="1996" height="1420" decoding="async" />
@@ -135,17 +170,17 @@
 
       <p>It’s not that I don’t think hard work inherently leads to success; rather, it’s a gnawing feeling that something within society is fundamentally shifting. With AI claiming to solve the Riemann Hypothesis and two other Millennium Prize problems, I keep asking myself “What is the point of anything anymore?”</p>
 
-      <p>What is the point of sending kids to school in a world where everything is changing so rapidly? What is the point of mathematicians toiling their lives away on a math problem in the Anthropic era? What is the point of a management consultant manually moving logos on a page? (Only one of these is rhetorical.)</p>
+      <p>What is the point of sending kids to school in a world where everything is changing so rapidly? What is the point of a mathematician toiling her life away on a math problem in the Anthropic era? What is the point of a management consultant manually moving logos on a page? (Only one of these is rhetorical.)</p>
 
-      <h2>Was 2019 the last normal year?</h2>
+      <h2 id="2019">Was 2019 the last normal year?</h2>
 
       <p>I’m home for the holidays, and every year, I swear I regress back to my 17-year-old self: I don’t leave my room, Spotify is recommending my high school playlists, and I keep thinking about the boy from third period. (Don’t worry, we keep in touch by stalking each other’s LinkedIns. He has a mustache now.) It’s weird… I’m now old enough for high school to start feeling nostalgic, rather than traumatic. It’s like this Zeigarnik loop that plays in my head whenever I’m back home.</p>
 
-      <p>In sixth grade, they gave us shirts that said “Class of 2020: The Perfect Vision for The Future.” The irony never ceases to amaze me; it’s as if the universe took that shirt as a personal reminder to turn everything to shit starting in 2020. You can see why I started to believe we were living in a simulation after that.</p>
+      <p>In sixth grade, they gave us shirts that said “Class of 2020: The Perfect Vision for The Future.” Hindsight 2020, the irony never ceases to amaze me. It’s as if the universe took that shirt as a personal assignment to turn everything to shit starting in 2020. You can see why I started believing we were living in a simulation after that.</p>
 
       <p>As cynical as I might sound, I promise it’s just being back in my hometown. While 2019 might have been the last “normal” year, I honestly have lived my best life since. I had a blast in college, met the love of my life, traveled the world, and lived in four cities. Each year that passes, I learn valuable life lessons… like how the dream life I envisioned when I was 17 does not fit what my life looks like today. And thank God, because what did she know?</p>
 
-      <h2>Mourning my past self</h2>
+      <h2 id="past-self">Mourning my past self</h2>
 
       <p>There’s a Taylor Swift lyric that goes “How can a person know everything at 18, but nothing at 22?”</p>
 
@@ -160,32 +195,32 @@
 
       <p>Part of me wonders if I’m disappointing my younger self by how much I’ve changed. But present-day me is finally ready to optimize for a life of fulfillment.</p>
 
-      <h2>Fulfillment-maxxing</h2>
+      <h2 id="fulfillment">Fulfillment-maxxing</h2>
 
-      <p>If 2020 was the perfect vision for the future, then so be it. All my generation has ever known is permanent uncertainty (COVID, inflation, AI, Jensen Huang), so this era we are entering is nothing new for Gen-”unprecedented”-Z.</p>
+      <p>If 2020 was the perfect vision for the future, then so be it. All my generation has ever known is permanent uncertainty (COVID, inflation, AI, Jensen Huang), so this new era we are entering is nothing unexpected for Gen-"unprecedented"-Z.</p>
 
-      <p>School-maxxing makes sense until you cannot find a job. Career-maxxing makes sense until AI takes your job. Grind-maxxing makes sense until you ask yourself “what am I doing this for?” and cannot find a good answer. The best Gen Z can do is optimize for joy and fulfillment. Fulfillment-maxxing, if you will.</p>
+      <p>School-maxxing makes sense until you cannot find a job. Career-maxxing makes sense until AI takes your job. Grind-maxxing makes sense until you ask yourself “what am I doing this for?” and cannot find a good answer. But if I've learned anything, it's that my generation is scrappy. We're entrepreneurial. We are fully aware of the cards we have been dealt. The best Gen Z can do is optimize for joy and fulfillment. Fulfillment-maxxing, if you will.</p>
 
-      <h2>Chips, anyone?</h2>
+      <h2 id="chips">Chips, anyone?</h2>
 
       <p>In school, I found myself wondering “What’s the point in learning this?” or “How can I apply this in the real world?” And frankly, in the age of AI, I think these questions have become even more top of mind for students, parents, and teachers.</p>
 
-      <p>Let’s say you had an advanced chip you could implant into your brain that has all the world’s knowledge. By implanting it, you can speak any language, understand every book that’s ever been written, and feel any emotion any time. By default, all switches are turned on, but you can turn off certain subjects; these you must learn internally and cannot rely on the switch.</p>
+      <p>Let’s say you had an advanced chip you could implant into your brain that has all the world’s knowledge. By implanting it, you can speak any language, understand every book that’s ever been written, and feel any emotion any time. By default, you retain all the knowledge in the world, but you can select to turn off certain subjects; these you must learn without the chip's help.</p>
 
-      <p>These are what I would ask myself:</p>
+      <p>Here are the questions I would ask:</p>
 
-      <ul>
+      <ol class="callout">
         <li>Would you switch anything off?</li>
         <li>What would you keep switched on?</li>
-        <li>Would you still ask your chip for input on things you switched off?</li>
-        <li>Would you feel jealous that others kept their switch on?</li>
-      </ul>
+        <li>Would you still ask your chip for help with the subjects you switched off?</li>
+        <li>Would you feel jealous of people who kept theirs on?</li>
+      </ol>
 
-      <p>While these questions are philosophical and (hopefully) theoretical, I keep coming back to them. I know there are certain emotions and accomplishments I want to feel on my own, without my chip. For instance, would you want to know what it’s like to fall in love on your own, but have your chip make heartbreak disappear?</p>
+      <p>While this exercise is philosophical and (hopefully) theoretical, I keep coming back to it. One of my greatest joys in life is asking others deep questions and learning things from scratch. I know there are certain emotions and accomplishments I want to feel on my own, without my chip. For instance, I would want to know what it’s like to fall in love on my own, but perhaps I'd use my chip to make heartbreak disappear?</p>
 
-      <p>One of my greatest joys in life is asking others deep questions and learning things from scratch. On the other hand, if some things can be automated and optimized for me (like cooking and laundry), so be it. But everyone’s answer is different.</p>
+      <p> On the other hand, if some things can be automated and optimized for me (like cooking and laundry), so be it. But everyone’s answer is different.</p>
 
-      <h2>What is the point of anything anymore?</h2>
+      <h2 id="the-point">What is the point of anything anymore?</h2>
 
       <p>… is what I said after anything inconvenient happened to me as a pubescent teen. But I turned out okay (I think?). I persevered, overcame, and grew. Perhaps humanity is going through puberty too. I just hope we are ready for all the growth spurts and growing pains.</p>
     </div>

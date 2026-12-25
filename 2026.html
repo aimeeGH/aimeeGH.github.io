@@ -4,21 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2026, deconstructed | Aimee Xu</title>
-  <meta name="description" content="Aimee Xu's 2026 year in review: the best of the year from A to Z, in flip cards." />
+  <meta name="description" content="I started this year believing I was cursed. Aimee Xu's 2026 year in review, from A to Z." />
   <meta name="author" content="Aimee Xu" />
-  <meta name="robots" content="noindex" /><!-- DRAFT: remove when publishing -->
   <link rel="canonical" href="https://aimeexu.com/2026" />
   <link rel="icon" type="image/jpeg" href="website-favicon.jpg" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="2026, deconstructed | Aimee Xu" />
-  <meta property="og:description" content="Aimee Xu's 2026 year in review: the best of the year from A to Z." />
+  <meta property="og:description" content="I started this year believing I was cursed. Aimee Xu's 2026 year in review, from A to Z." />
   <meta property="og:url" content="https://aimeexu.com/2026" />
   <meta property="og:image" content="https://aimeexu.com/images/tobihino-nara.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="2026, deconstructed | Aimee Xu" />
+  <meta name="twitter:description" content="I started this year believing I was cursed. Aimee Xu's 2026 year in review, from A to Z." />
+  <meta name="twitter:image" content="https://aimeexu.com/images/tobihino-nara.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- Besley: a free revival of Robert Besley's original Clarendon. 900 = "Super Clarendon" weight. -->
-  <link href="https://fonts.googleapis.com/css2?family=Besley:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
@@ -30,25 +31,11 @@
       --border: rgba(0,0,0,0.1);
       --bg: #f6f1e7;
       --card-bg: #ffffff;
-      /* 2026 color of the year */
-      --red: #b8322a;
-      --red-soft: #f3dcd6;
-      --ink: #221d1a;
-      --cream: #f6f1e7;
-      --tile: #fffdf8;
-      --serif: 'Besley', Georgia, serif;
-    }
-    :root[data-theme="dark"] {
-      --red: #e0675b;
-      --red-soft: #3a2421;
-      --ink: #2b2623;
-      --tile: #1d201e;
     }
     body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
     .container { max-width: 680px; margin: 0 auto; padding: 0 1.5rem; }
-    .wide { max-width: 1060px; margin: 0 auto; padding: 0 1.5rem; }
 
-    /* Nav (shared with rest of site) */
+    /* Nav */
     nav {
       display: flex; justify-content: space-between; align-items: center;
       padding: 1.5rem 0 1.25rem; border-bottom: 0.5px solid var(--border); margin-bottom: 3rem;
@@ -56,212 +43,92 @@
     .nav-name { font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none; }
     .nav-links { display: flex; gap: 1.75rem; list-style: none; }
     .nav-links a { font-size: 13px; color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
-    .nav-links a:hover { color: var(--red); }
+    .nav-links a:hover { color: var(--sage); }
+
+    /* Article header */
+    .article-header { margin-bottom: 2.5rem; }
+    .article-tag {
+      display: inline-block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+      background: var(--sage-light); color: var(--sage);
+      padding: 3px 10px; border-radius: 20px; font-weight: 500; margin-bottom: 1rem;
+    }
+    .article-header h1 {
+      font-family: 'Lora', serif; font-size: 32px; font-weight: 500;
+      line-height: 1.3; color: var(--text); margin-bottom: 1rem;
+    }
+    .article-meta { font-size: 13px; color: var(--text-muted); }
+    .article-meta span { margin-right: 1.5rem; }
+
+    /* Prose */
+    .prose { font-size: 16px; line-height: 1.85; color: var(--text); }
+    .prose p { margin-bottom: 1.5rem; }
+    .prose h2 {
+      font-family: 'Lora', serif; font-size: 20px; font-weight: 500;
+      color: var(--text); margin: 2.5rem 0 1rem;
+      padding-bottom: 0.5rem; border-bottom: 0.5px solid var(--border);
+    }
+    .prose em { font-style: italic; }
+    .prose strong { font-weight: 500; }
+
+    .prose a { color: var(--sage); }
+    .equation { font-family: 'Lora', serif; font-size: 22px; text-align: center; color: var(--sage); }
+    .equation-notes { font-size: 13px; text-align: center; color: var(--text-muted); margin: 0.35rem 0 2.5rem; }
+    .photo img { width: 100%; height: auto; display: block; border-radius: 12px; }
+
+    /* A to Z list. Rows with more to say are <details> dropdowns; the rest are plain rows. */
+    .az-list { list-style: none; margin-top: 2.5rem; border-top: 0.5px solid var(--border); font-size: 15px; line-height: 1.6; }
+    .az-list > li { border-bottom: 0.5px solid var(--border); }
+    .az-row { display: grid; grid-template-columns: 216px 1fr 16px; column-gap: 1rem; align-items: baseline; padding: 0.5rem 0; }
+    .az-cat { display: block; color: var(--text-muted); }
+    .az-cat::first-letter { font-family: 'Lora', serif; font-size: 32px; line-height: 1; font-weight: 500; color: var(--sage); }
+    .az-red { color: #d0021b; }
+    :root[data-theme="dark"] .az-red { color: #ff5a52; }
+    summary.az-row { cursor: pointer; list-style: none; }
+    summary.az-row::-webkit-details-marker { display: none; }
+    summary.az-row::after { content: "+"; color: var(--sage); font-size: 18px; line-height: 24px; text-align: center; align-self: center; }
+    details[open] > summary.az-row::after { content: "–"; }
+    summary.az-row:hover .az-pick { color: var(--sage); }
+    summary.az-row:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; border-radius: 4px; }
+    .az-more { padding: 0.25rem 0 1.25rem; }
+    .prose .az-more > p { margin-bottom: 0.75rem; }
+    .prose .az-more > .hm-label { margin-bottom: 0.25rem; text-decoration: underline; text-underline-offset: 3px; }
+    .prose .hm-list { list-style: disc; margin: 0 0 0.75rem; padding-left: 1.1rem; }
+    .hm-list li { margin-bottom: 0.25rem; }
+    .hm-list li::marker { color: var(--sage); }
+    .prose .az-more > :last-child { margin-bottom: 0; }
+
+    .prose .aside { font-size: 14px; }
+    .prose .closing { margin-top: 2.5rem; }
+
+    /* Back link */
     .back-link {
       display: inline-flex; align-items: center; gap: 6px;
       font-size: 13px; color: var(--text-muted); text-decoration: none;
       margin-bottom: 2rem; transition: color 0.15s;
     }
-    .back-link:hover { color: var(--red); }
+    .back-link:hover { color: var(--sage); }
 
-    /* ── Masthead ───────────────────────────────── */
-    .masthead { text-align: center; margin-bottom: 3.5rem; }
-    .rule-row {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600;
-      color: var(--text-muted);
-      border-top: 3px double var(--red); border-bottom: 0.5px solid var(--red);
-      padding: 0.55rem 0; margin-bottom: 2.25rem;
-    }
-    .masthead h1 {
-      font-family: var(--serif); font-weight: 900;
-      font-size: clamp(52px, 10vw, 112px); line-height: 0.92; letter-spacing: -0.02em;
-      color: var(--red);
-    }
-    .masthead h1 em { font-weight: 400; font-style: italic; display: block; font-size: 0.62em; letter-spacing: -0.01em; margin-top: 0.12em; }
-    .dek {
-      font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.5;
-      color: var(--text-muted); max-width: 30em; margin: 1.5rem auto 1.25rem;
-    }
-    .byline { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
-    .byline b { color: var(--text); font-weight: 600; }
-    .equation {
-      display: inline-block; margin-top: 2rem;
-      font-family: var(--serif); font-size: 22px; color: var(--red);
-      border: 0.5px solid var(--red); border-radius: 999px; padding: 0.35rem 1.25rem;
-    }
-    .equation small { font-family: 'Inter', sans-serif; font-size: 11px; color: var(--text-muted); letter-spacing: 0.06em; margin-left: 0.5rem; }
-
-    /* ── A–Z flip grid ──────────────────────────── */
-    .section-label {
-      display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.25rem;
-      border-bottom: 0.5px solid var(--border); padding-bottom: 0.6rem;
-    }
-    .section-label h2 { font-family: var(--serif); font-weight: 900; font-size: 28px; }
-    .section-label p { font-size: 13px; color: var(--text-muted); }
-
-    .az-grid {
-      display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px;
-      margin-bottom: 5rem;
-    }
-    .card { aspect-ratio: 3 / 4; perspective: 900px; position: relative; }
-    .card .inner {
-      position: absolute; inset: 0; transform-style: preserve-3d;
-      transition: transform 0.6s cubic-bezier(.2,.7,.2,1);
-    }
-    .card.flipped .inner { transform: rotateY(180deg); }
-    .face {
-      position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-      display: flex; flex-direction: column; padding: 10px 12px; text-align: left;
-      font: inherit; color: inherit;
-    }
-    .front {
-      background: var(--tile); border: 0.5px solid var(--border); cursor: pointer;
-      transition: border-color .2s, transform .2s, box-shadow .2s;
-    }
-    .front:hover { border-color: var(--red); box-shadow: 0 6px 18px rgba(0,0,0,.07); }
-    .front:focus-visible, .back button:focus-visible, .back a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
-    .front { align-items: center; text-align: center; }
-    .front .cat { font-family: var(--serif); font-weight: 700; font-size: 15px; line-height: 1.15; color: var(--text); margin-bottom: .35rem;  min-height: 2.3em; display: flex; align-items: flex-start; justify-content: center; }
-    .front .letter {
-      flex: 1; display: grid; place-items: center;
-      font-family: var(--serif); font-weight: 900; font-size: clamp(48px, 6vw, 76px); line-height: 1; color: var(--text);
-    }
-    .front .star { position: absolute; top: 9px; right: 11px; color: var(--red); font-size: 12px; }
-    .card:hover .front .letter { color: var(--red); }
-
-    .back {
-      transform: rotateY(180deg); background: var(--ink); color: var(--cream);
-      justify-content: space-between;
-    }
-    .back .cat { font-family: var(--serif); font-style: italic; font-size: 12.5px; line-height: 1.25; opacity: .75; }
-    .back .pick { font-family: var(--serif); font-weight: 700; font-size: 15.5px; line-height: 1.2; hyphens: auto; overflow-wrap: break-word; }
-    .back .pick.long { font-size: 12.5px; font-style: italic; font-weight: 400; }
-    .back .note { font-size: 11px; opacity: .75; margin-top: .3rem; line-height: 1.35; }
-    .back .foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .back a { font-size: 10.5px; font-weight: 600; color: #ffb3a8; text-decoration: none; }
-    .back a:hover { text-decoration: underline; }
-    .back button {
-      background: none; border: 0; color: inherit; opacity: .6; cursor: pointer;
-      font: 600 13px 'Inter', sans-serif; margin-left: auto;
-    }
-    .back button:hover { opacity: 1; }
-    .card.red .back { background: var(--red); }
-    .card.red .back a { color: #fff; }
-
-    /* bookend tiles */
-    .tile-title {
-      border-radius: 10px; background: var(--red); color: #fff; padding: 12px;
-      display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 3 / 4;
-    }
-    .tile-title .big { font-family: var(--serif); font-weight: 900; font-size: clamp(30px, 3.6vw, 40px); line-height: .95; }
-    .tile-title p { font-size: 11px; line-height: 1.4; opacity: .9; }
-    .tile-btn {
-      border-radius: 10px; border: 1px dashed var(--red); background: transparent; color: var(--red);
-      cursor: pointer; aspect-ratio: 3 / 4; display: grid; place-items: center; text-align: center;
-      font: 600 12px 'Inter', sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 10px;
-      transition: background .2s;
-    }
-    .tile-btn span { display: block; font-family: var(--serif); font-size: 34px; letter-spacing: 0; text-transform: none; font-weight: 400; margin-bottom: 4px; }
-    .tile-btn:hover { background: var(--red-soft); }
-
-    /* ── Features (long-form) ───────────────────── */
-    .feature { margin-bottom: 4.5rem; scroll-margin-top: 1.5rem; }
-    .feature-head { display: flex; align-items: flex-end; gap: 1.1rem; margin-bottom: 1.5rem; border-bottom: 0.5px solid var(--border); padding-bottom: 1rem; }
-    .feature-letter {
-      font-family: var(--serif); font-weight: 900; font-size: 96px; line-height: .8;
-      color: transparent; -webkit-text-stroke: 1.5px var(--red);
-    }
-    .kicker { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); margin-bottom: .25rem; }
-    .feature-head h2 { font-family: var(--serif); font-weight: 900; font-size: 38px; line-height: 1.05; }
-
-    .prose { font-size: 16.5px; line-height: 1.85; }
-    .prose p { margin-bottom: 1.4rem; }
-    .prose a { color: var(--red); }
-    .prose strong { font-weight: 600; }
-    .prose .lede::first-letter {
-      font-family: var(--serif); font-weight: 900; color: var(--red);
-      float: left; font-size: 4.1em; line-height: .82; padding: .08em .1em 0 0;
-    }
-    /* placeholders to be replaced with real writing */
-    .draft {
-      border-left: 2px dashed var(--red); padding: .25rem 0 .25rem 1rem;
-      color: var(--text-muted); font-style: italic; font-size: 15px;
-    }
-    .draft::before { content: "DRAFT · "; font-style: normal; font-weight: 600; font-size: 10px; letter-spacing: .12em; color: var(--red); }
-
-    .sidebar {
-      float: right; width: 46%; margin: .3rem 0 1rem 1.5rem; padding: 1rem 1.1rem;
-      background: var(--red-soft); border-radius: 10px; font-size: 14px; line-height: 1.5;
-    }
-    .sidebar h3 { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--red); margin-bottom: .6rem; }
-    .sidebar ul { list-style: none; display: grid; gap: .55rem; }
-    .sidebar b { font-family: var(--serif); font-weight: 900; color: var(--red); margin-right: .35rem; }
-    .clear { clear: both; }
-
-    .pull-quote {
-      text-align: center; margin: 1rem auto 5rem; max-width: 860px; scroll-margin-top: 1.5rem;
-      border-top: 0.5px solid var(--red); border-bottom: 0.5px solid var(--red); padding: 2.75rem 1rem;
-    }
-    .pull-quote .kicker { margin-bottom: 1rem; }
-    .pull-quote blockquote {
-      font-family: var(--serif); font-style: italic; font-weight: 400;
-      font-size: clamp(26px, 4vw, 42px); line-height: 1.2; color: var(--text);
-    }
-    .pull-quote blockquote::before { content: "“"; color: var(--red); font-weight: 900; }
-    .pull-quote blockquote::after { content: "”"; color: var(--red); font-weight: 900; }
-    .pull-quote cite { display: block; margin-top: 1rem; font-style: normal; font-size: 13px; color: var(--text-muted); }
-
-    .split { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5rem; align-items: start; margin-bottom: 1.5rem; }
-    .split h3 { font-family: var(--serif); font-weight: 900; font-size: 24px; line-height: 1.1; margin-bottom: .2rem; }
-    .split .where { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: .8rem; }
-    .split .vs {
-      font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--red);
-      align-self: center; border: 0.5px solid var(--red); border-radius: 50%;
-      width: 52px; height: 52px; display: grid; place-items: center;
-    }
-
-    .photo-feature { margin: 0 0 4.5rem; scroll-margin-top: 1.5rem; }
-    .photo-feature img { width: 100%; display: block; border-radius: 12px; aspect-ratio: 16 / 9; object-fit: cover; }
-    .photo-feature figcaption {
-      display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
-      margin-top: .75rem; font-size: 13px; color: var(--text-muted);
-    }
-    .photo-feature figcaption b { font-family: var(--serif); font-weight: 900; color: var(--red); font-size: 15px; margin-right: .4rem; }
-
+    /* Footer */
     footer {
       padding: 1.5rem 0; border-top: 0.5px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; margin-top: 3rem;
     }
     .footer-left { font-size: 12px; color: var(--text-muted); }
     .footer-links { display: flex; gap: 1.25rem; }
-    .footer-links a { font-size: 12px; color: var(--text-muted); text-decoration: none; }
-    .footer-links a:hover { color: var(--red); }
+    .footer-links a { font-size: 12px; color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
+    .footer-links a:hover { color: var(--sage); }
 
+    /* Fade in */
     .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
     .fade-in.visible { opacity: 1; transform: translateY(0); }
 
-    @media (max-width: 900px) {
-      .az-grid { grid-template-columns: repeat(4, 1fr); }
-    }
     @media (max-width: 560px) {
+      .article-header h1 { font-size: 24px; }
       .nav-links { gap: 1rem; }
-      /* 26 letters + "flip all" = 27 = 3 × 9 */
-      .az-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-      .tile-title { display: none; }
-      .face { padding: 8px 9px; }
-      .front .cat { font-size: 12.5px; }
-      .back .pick { font-size: 14px; }
-      .back .pick.long { font-size: 11px; }
-      .sidebar { float: none; width: auto; margin: 0 0 1.5rem; }
-      .split { grid-template-columns: 1fr; }
-      .split .vs { justify-self: center; }
-      .feature-letter { font-size: 72px; }
-      .feature-head h2 { font-size: 30px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .card .inner { transition: none; }
-      .fade-in { opacity: 1; transform: none; transition: none; }
+      .az-row { grid-template-columns: 1fr 16px; row-gap: 0.5rem; }
+      .az-cat, .az-pick { grid-column: 1; }
+      .az-cat { font-size: 13px; }
+      summary.az-row::after { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
     }
   </style>
   <script src="theme-toggle.js"></script>
@@ -269,201 +136,177 @@
 <body>
   <div class="container">
     <nav>
-      <a href="index.html" class="nav-name">Aimee Xu</a>
+      <a href="/" class="nav-name">Aimee Xu</a>
       <ul class="nav-links">
-        <li><a href="index.html#about">About</a></li>
+        <li><a href="/#about">About</a></li>
         <li><a href="tutoring">Tutoring</a></li>
-        <li><a href="blog.html">Writing</a></li>
-        <li><a href="index.html#projects">Projects</a></li>
-        <li><a href="index.html#contact">Contact</a></li>
+        <li><a href="blog">Writing</a></li>
+        <!-- <li><a href="piano">Piano</a></li> -->
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/#contact">Contact</a></li>
       </ul>
     </nav>
-    <a href="blog.html" class="back-link">← All posts</a>
-  </div>
 
-  <!-- ── Masthead ── -->
-  <header class="wide masthead fade-in">
-    <div class="rule-row"><span>The Year in Review</span><span>A — Z</span><span>No. 2026</span></div>
-    <h1>2026<span class="comma">,</span><em>deconstructed<span class="dot">.</span></em></h1>
-    <p class="dek">26 words to describe 2026</p>
-    <p class="byline">By <b>Aimee Xu</b> &nbsp;·&nbsp; December 2026</p>
-    <p class="equation">2026 = 2 × 1013 <small>a semiprime</small></p>
-  </header>
+    <a href="blog" class="back-link">← All posts</a>
 
-  <!-- ── A–Z ── -->
-  <section class="wide" aria-labelledby="index-title">
-    <div class="section-label">
-      <h2 id="index-title">The Index</h2>
-      <p>Tap a letter to flip it.</p>
+    <div class="article-header fade-in">
+      <span class="article-tag">Personal</span>
+      <h1>2026, deconstructed</h1>
+      <div class="article-meta">
+        <span>Aimee Xu</span>
+        <span>Dec 2026</span>
+      </div>
     </div>
-    <div class="az-grid" id="az-grid">
-      <div class="tile-title">
-        <div class="big">20<br>26</div>
-        <p>The best of the year, A to Z.</p>
-      </div>
-      <!-- cards are generated from CARDS below -->
-      <button class="tile-btn" id="flip-all" type="button"><div><span>↻</span>Flip all</div></button>
+
+    <p class="equation">2026 = 2 × 1013</p>
+    <p class="equation-notes">Semiprime · Happy number</p>
+
+    <div class="prose fade-in">
+      <p>I started this year believing I was cursed.</p>
+
+      <p>2026 was the year of the Fire Horse, and this year was my Chinese Zodiac year. You would think your Zodiac year, which comes around once every twelve years, would be lucky, but it’s typically marked by instability, change, and bad luck.</p>
+
+      <p>To prepare, I did everything I thought I was supposed to do: I placed auspicious objects around my apartment and wore red every day. Apparently you can also wash away the bad luck by buying a house or having a baby, but with both those milestones light years away, all I could do was pray that my red underwear would be enough.</p>
+
+      <p>Yet, nothing could have prepared me for what this year had coming.</p>
+
+      <p class="aside"><em>Read <a href="fulfillment-maxxing">this</a> if you want to get real deep, but keep reading if you want the highlights.</em></p>
+      <!-- To turn a plain row into a dropdown, replace its <li> with:
+        <li>
+          <details>
+            <summary class="az-row"><span class="az-cat">Artist of the year</span><span class="az-pick">Noah Kahan</span></summary>
+            <div class="az-more">
+              <p>Your explanation here.</p>
+            </div>
+          </details>
+        </li>
+      -->
+      <ul class="az-list">
+        <li class="az-row"><span class="az-cat">Artist of the year</span><span class="az-pick">Noah Kahan</span></li>
+        <li class="az-row"><span class="az-cat">Book of the year</span><span class="az-pick"><em>Smart People Should Build Things</em> by Andrew Yang</span></li>
+        <li>
+          <details>
+            <summary class="az-row"><span class="az-cat">Color of the year</span><span class="az-pick"><span class="az-red">Red</span></span></summary>
+            <div class="az-more">
+            <p>Always red. Don’t take me to the roulette table.</p>
+            </div>
+          </details>
+        </li>
+        <li class="az-row"><span class="az-cat">Documentary of the year</span><span class="az-pick"><em>You Can See Everything</em></span></li>
+        <li class="az-row"><span class="az-cat">Emotion of the year</span><span class="az-pick">Hangry</span></li>
+        <li class="az-row"><span class="az-cat">Food of the year</span><span class="az-pick">Costco steak 🥩 • Kirkland, WA</span></li>
+        <li class="az-row"><span class="az-cat">Gym of the year</span><span class="az-pick">Equinox</span></li>
+        <li class="az-row"><span class="az-cat">Healing of the year</span><span class="az-pick">Giving myself permission to pause</span></li>
+        <li class="az-row"><span class="az-cat">Inspiration of the year</span><span class="az-pick">Sally Revell, <a href="https://swellincubator.com/about" target="_blank" rel="noopener">Swell Incubator</a> • Seattle, WA</span></li>
+        <li class="az-row"><span class="az-cat">JBBQ of the year</span><span class="az-pick">Nikuya no Daidokoro • Shinjuku, Tokyo</span></li>
+        <li class="az-row"><span class="az-cat">Keepsake of the year</span><span class="az-pick"> knockoff Van Cleef • Oakland, CA</span></li>
+        <li>
+          <details>
+            <summary class="az-row"><span class="az-cat">L of the year</span><span class="az-pick">Losing my shit</span></summary>
+            <div class="az-more">
+            <p>Love me a good double entendre. In 2026, I couldn't keep track of my belongings (losing my shit), and in doing so, lost my sanity (losing my shit). I'll work on it in 2027.</p>
+            </div>
+          </details>
+        </li>
+        <li class="az-row"><span class="az-cat">Match of the year</span><span class="az-pick">Belgium vs Egypt World Cup • Seattle, WA</span></li>
+        <li>
+          <details>
+            <summary class="az-row"><span class="az-cat">Number of the year</span><span class="az-pick">24</span></summary>
+            <div class="az-more">
+            <p>24 is golden. Don’t take me to the roulette table.</p>
+            </div>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary class="az-row"><span class="az-cat">Orchestra of the year</span><span class="az-pick"><em>La La Land in Concert</em> • Greek Theatre, Los Angeles, CA</span></summary>
+            <div class="az-more">
+            <p>My fav movie of all time, <em>La La Land</em>, turned 10 years old! Watching it outdoors with a live orchestra was a dream come true.</p>
+            <p class="hm-label">Honorable mentions</p>
+            <ul class="hm-list">
+              <li><em>Pirates of the Caribbean</em> • SF Symphony, San Francisco, CA</li>
+            </ul>
+            </div>
+          </details>
+        </li>
+        <li class="az-row"><span class="az-cat">Podcast of the year</span><span class="az-pick"><a href="https://www.youtube.com/watch?v=HsxQBu4XR58" target="_blank" rel="noopener"><em>Office Hours</em></a> by Arthur Brooks</span></li>
+        <li>
+          <details>
+            <summary class="az-row"><span class="az-cat">Quote of the year</span><span class="az-pick">“For there is always light, if only we’re brave enough to see it. If only we’re brave enough to be it” - Amanda Gorman</span></summary>
+            <div class="az-more">
+            <p class="hm-label">Honorable mentions</p>
+            <ul class="hm-list">
+              <li>“Those who mind don’t matter, and those who matter don’t mind” - Olivia Rodrigo’s mom</li>
+              <li>“Forgive yourself for not knowing earlier what only time could teach” - attributed to Maya Angelou</li>
+            </ul>
+            </div>
+          </details>
+        </li>
+        <li class="az-row"><span class="az-cat">Restaurant of the year</span><span class="az-pick"><a href="uk-solo-trip#eating">Fallow</a> • London, England</span></li>
+        <li>
+          <details>
+            <summary class="az-row"><span class="az-cat">Show of the year</span><span class="az-pick"><em>Severance</em></span></summary>
+            <div class="az-more">
+            <p><em>Severance</em> awoke something in me, not for its dystopian nature, but because being severed started to appeal to me. I knew something was wrong when I began relating too much.</p>
+            </div>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary class="az-row"><span class="az-cat">Trip of the year</span><span class="az-pick">Japan</span></summary>
+            <div class="az-more">
+            <p class="hm-label">Honorable mentions</p>
+            <ul class="hm-list">
+              <li><a href="france2026">Aimee in Paris</a></li>
+              <li><a href="uk-solo-trip">Solo Traveling through the UK</a></li>
+            </ul>
+            </div>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary class="az-row"><span class="az-cat">Undertaking of the year</span><span class="az-pick"><a href="/">aimeexu.com</a></span></summary>
+            <div class="az-more">
+            <p>I have been disappointed by traditional social media for a while. I wanted a place to share my authentic thoughts, ones that aren’t filtered by algorithms or followers. Like you made a conscious decision to open this link to read this, right? Anyways, glad you’re here and please reach out if this resonates!</p>
+            </div>
+          </details>
+        </li>
+        <li>
+          <details open>
+            <summary class="az-row"><span class="az-cat">View of the year</span><span class="az-pick">Morning sights • Tobihino, Nara</span></summary>
+            <div class="az-more">
+            <figure class="photo">
+              <img src="images/tobihino-nara.jpg" alt="Deer grazing on a hill covered in red autumn leaves at Tobihino in Nara, Japan, with misty mountains behind, by Aimee Xu" width="1920" height="1080" loading="lazy" decoding="async" />
+            </figure>
+            </div>
+          </details>
+        </li>
+        <li class="az-row"><span class="az-cat">Word of the year</span><span class="az-pick">Build</span></li>
+        <li class="az-row"><span class="az-cat">Xtreme sport of the year</span><span class="az-pick">Wakeboarding • Long Island, NY</span></li>
+        <li class="az-row"><span class="az-cat">Yoga teacher of the year</span><span class="az-pick">Natalie Wong, <a href="https://pathtocompassion.com" target="_blank" rel="noopener">@pathtocompassion</a></span></li>
+        <li class="az-row"><span class="az-cat">Zenith of the year</span><span class="az-pick"><a href="https://www.alltrails.com/trail/us/washington/mailbox-peak-trail-loop" target="_blank" rel="noopener">Mailbox Peak</a> • North Bend, WA</span></li>
+      </ul>
+
+      <p class="closing">So, was I cursed? Perhaps, but it may very well be what I needed. 2026 was epic. </p>
     </div>
-  </section>
 
-  <!-- ── Features ── -->
-  <main class="container">
-
-    <section class="feature fade-in" id="story-w">
-      <div class="feature-head">
-        <span class="feature-letter" aria-hidden="true">W</span>
-        <div><p class="kicker">Word of the year</p><h2>Build</h2></div>
-      </div>
-      <div class="prose">
-        <aside class="sidebar">
-          <h3>Also filed under “build”</h3>
-          <ul>
-            <li><b>B</b><em>Smart People Should Build Things</em> by Andrew Yang, book of the year</li>
-            <li><b>U</b><a href="index.html">aimeexu.com</a>, undertaking of the year</li>
-            <li><b>I</b>Sally Revell, Swell Incubator, inspiration of the year</li>
-          </ul>
-        </aside>
-        <p class="draft"><!-- swap to class="lede" when real text goes in: gives the red drop cap -->Opening paragraph. Where did “build” come from? What did you build this year, and what changed when you started making things instead of only planning them?</p>
-        <p class="draft">The book: what in Smart People Should Build Things pushed you to start?</p>
-        <p class="draft">The undertaking: building this website. What you made, what broke, what you’re proud of.</p>
-        <div class="clear"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <section class="wide pull-quote fade-in" id="story-q">
-    <p class="kicker">Q · Quote of the year</p>
-    <blockquote>Those who mind don’t matter, and those who matter don’t mind.</blockquote>
-    <cite>Often attributed to Bernard Baruch</cite>
-  </section>
-
-  <main class="container">
-    <section class="feature fade-in" id="story-t">
-      <div class="feature-head">
-        <span class="feature-letter" aria-hidden="true">T</span>
-        <div><p class="kicker">Trip of the year</p><h2>A tie</h2></div>
-      </div>
-      <div class="prose">
-        <div class="split">
-          <div>
-            <h3>Kyoto</h3>
-            <p class="where">Japan</p>
-            <p class="draft">Why Kyoto: a moment, a meal, a temple.</p>
-          </div>
-          <div class="vs">vs.</div>
-          <div>
-            <h3>Aix-en-Provence</h3>
-            <p class="where">France</p>
-            <p class="draft">Why Aix: a moment, a meal, a market.</p>
-          </div>
-        </div>
-        <p class="draft">Why you couldn’t pick just one.</p>
-        <p>More from France in <a href="france2026.html">Aimee in Paris (+ South of France)</a>.</p>
-      </div>
-    </section>
-  </main>
-
-  <figure class="wide photo-feature fade-in" id="story-v">
-    <img src="images/tobihino-nara.jpg" alt="Deer grazing on a hill covered in red autumn leaves at Tobihino in Nara, Japan, with misty mountains behind, by Aimee Xu" width="1920" height="1080" loading="lazy" />
-    <figcaption><span><b>V</b>View of the year</span><span>📍 Tobihino, Nara, Japan</span></figcaption>
-  </figure>
-
-  <div class="container">
     <footer>
       <span class="footer-left">© 2026 Aimee Xu</span>
       <div class="footer-links">
-        <a href="2025.html">← 2025, deconstructed</a>
-        <a href="https://youtube.com/@aimxu" target="_blank" rel="noopener">YouTube</a>
+        <!-- <a href="https://medium.com/@aimxu" target="_blank">Medium</a> -->
+        <a href="https://youtube.com/@aimxu" target="_blank">YouTube</a>
       </div>
     </footer>
   </div>
 
+ 
+
   <script>
-    // ── Edit the year here. story: id of a long-form section below. red: red card back.
-    const CARDS = [
-      { l: 'A', cat: 'App', pick: 'Strava' },
-      { l: 'B', cat: 'Book', pick: 'Smart People Should Build Things', note: 'Andrew Yang', story: 'story-w' },
-      { l: 'C', cat: 'Color', pick: 'Red', note: 'You’re looking at it.', red: true },
-      { l: 'D', cat: 'Documentary', pick: 'You Can See Everything' },
-      { l: 'E', cat: 'Emotion', pick: 'Hangry' },
-      { l: 'F', cat: 'Food', pick: 'Costco steak 🥩' },
-      { l: 'G', cat: 'Gym', pick: 'Equinox' },
-      { l: 'H', cat: 'Hike', pick: 'Mailbox Peak', note: 'Snoqualmie, WA' },
-      { l: 'I', cat: 'Inspiration', pick: 'Sally Revell', note: 'Swell Incubator', story: 'story-w' },
-      { l: 'J', cat: 'J-BBQ', pick: 'Nikuya no Daidokoro', note: 'Shinjuku, Tokyo' },
-      { l: 'K', cat: 'Knicks player', pick: 'OG Anunoby' },
-      { l: 'L', cat: 'L', pick: 'Nvidia' },
-      { l: 'M', cat: 'Museum', pick: 'Seattle Asian Art Museum' },
-      { l: 'N', cat: 'Number', pick: '24' },
-      { l: 'O', cat: 'Orchestra', pick: 'La La Land in Concert', note: 'Greek Theatre, Los Angeles' },
-      { l: 'P', cat: 'Podcast', pick: 'Office Hours', note: 'Arthur Brooks' },
-      { l: 'Q', cat: 'Quote', pick: '“Those who mind don’t matter, and those who matter don’t mind.”', long: true, story: 'story-q' },
-      { l: 'R', cat: 'Restaurant', pick: 'Fallow', note: 'London' },
-      { l: 'S', cat: 'Show', pick: 'Severance' },
-      { l: 'T', cat: 'Trip', pick: 'Kyoto & Aix-en-Provence', note: 'A tie', story: 'story-t' },
-      { l: 'U', cat: 'Undertaking', pick: 'aimeexu.com', note: 'You’re on it.', story: 'story-w' },
-      { l: 'V', cat: 'View', pick: 'Tobihino', note: 'Nara, Japan', story: 'story-v' },
-      { l: 'W', cat: 'Word', pick: 'Build', story: 'story-w', red: true },
-      { l: 'X', cat: 'X-treme sport', pick: 'Wakeboard' },
-      { l: 'Y', cat: 'Yoga teacher', pick: 'Natalie', note: '@pathtocompassion' },
-      { l: 'Z', cat: 'Zillow listing', pick: 'E Shelby Street', note: 'Seattle, WA' },
-    ];
-
-    const grid = document.getElementById('az-grid');
-    const flipAllBtn = document.getElementById('flip-all');
-
-    const setFlipped = (card, on) => {
-      card.classList.toggle('flipped', on);
-      card.querySelector('.front').inert = on;
-      card.querySelector('.back').inert = !on;
-    };
-
-    CARDS.forEach(c => {
-      const card = document.createElement('div');
-      card.className = 'card' + (c.red ? ' red' : '');
-      card.id = 'card-' + c.l.toLowerCase();
-      card.innerHTML = `
-        <div class="inner">
-          <button class="face front" type="button" aria-label="${c.l}: ${c.cat} of the year. Reveal">
-            ${c.story ? '<span class="star" aria-hidden="true">★</span>' : ''}
-            <span class="letter" aria-hidden="true">${c.l}</span>
-            <span class="cat">${c.cat}</span>
-          </button>
-          <div class="face back">
-            <div>
-              <div class="cat">${c.cat} of the year</div>
-            </div>
-            <div>
-              <div class="pick${c.long ? ' long' : ''}">${c.pick}</div>
-              ${c.note ? `<div class="note">${c.note}</div>` : ''}
-            </div>
-            <div class="foot">
-              ${c.story ? `<a href="#${c.story}">Read ↓</a>` : ''}
-              <button type="button" aria-label="Flip ${c.l} back">↺</button>
-            </div>
-          </div>
-        </div>`;
-      setFlipped(card, false);
-      card.addEventListener('click', e => {
-        if (e.target.closest('a')) return;
-        const on = !card.classList.contains('flipped');
-        setFlipped(card, on);
-        card.querySelector(on ? '.back button' : '.front').focus({ preventScroll: true });
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
       });
-      grid.insertBefore(card, flipAllBtn);
-    });
-
-    flipAllBtn.addEventListener('click', () => {
-      const cards = [...grid.querySelectorAll('.card')];
-      const anyFront = cards.some(c => !c.classList.contains('flipped'));
-      cards.forEach((c, i) => setTimeout(() => setFlipped(c, anyFront), i * 35));
-      flipAllBtn.innerHTML = anyFront ? '<div><span>↺</span>Reset</div>' : '<div><span>↻</span>Flip all</div>';
-    });
-
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
-    }, { threshold: 0.1 });
+    }, { threshold: 0 });
     document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
   </script>
 </body>

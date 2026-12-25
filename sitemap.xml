@@ -6,23 +6,28 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://aimeexu.com/blog.html</loc>
+    <loc>https://aimeexu.com/blog</loc>
     <lastmod>2026-08-08</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://aimeexu.com/jimmy-o-yang.html</loc>
+    <loc>https://aimeexu.com/jimmy-o-yang</loc>
     <lastmod>2026-08-08</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://aimeexu.com/courage-to-be-disliked.html</loc>
+    <loc>https://aimeexu.com/courage-to-be-disliked</loc>
     <lastmod>2026-08-08</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://aimeexu.com/sf-love-letter</loc>
     <lastmod>2026-10-26</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://aimeexu.com/2026</loc>
+    <lastmod>2026-12-24</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -41,12 +46,12 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://aimeexu.com/uk-solo-trip.html</loc>
+    <loc>https://aimeexu.com/uk-solo-trip</loc>
     <lastmod>2026-08-08</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://aimeexu.com/piano.html</loc>
+    <loc>https://aimeexu.com/piano</loc>
     <lastmod>2026-08-08</lastmod>
     <priority>0.5</priority>
   </url>
@@ -61,12 +66,12 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://aimeexu.com/ayce-sushi.html</loc>
+    <loc>https://aimeexu.com/ayce-sushi</loc>
     <lastmod>2026-08-08</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://aimeexu.com/rent-splitter-upper.html</loc>
+    <loc>https://aimeexu.com/rent-splitter-upper</loc>
     <lastmod>2026-10-28</lastmod>
     <priority>0.5</priority>
   </url>
