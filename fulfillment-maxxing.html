@@ -64,6 +64,13 @@
     .article-meta { font-size: 13px; color: var(--text-muted); }
     .article-meta span { margin-right: 1.5rem; }
 
+    .fyi {
+      font-size: 14px; color: var(--text);
+      border: 1px solid var(--sage-mid); border-radius: 12px; padding: 0.75rem 1.5rem; margin-bottom: 2.5rem;
+    }
+    .fyi a { color: var(--sage); }
+    .toc:has(+ .fyi) { margin-bottom: 1rem; }
+
     .prose { font-size: 16px; line-height: 1.85; color: var(--text); }
     .prose h2 {
       font-family: 'Lora', serif; font-size: 22px; font-weight: 500; margin: 2.5rem 0 1rem;
@@ -80,6 +87,14 @@
     .callout li::marker { font-family: 'Lora', serif; font-weight: 500; color: var(--sage); }
     .prose em { font-style: italic; }
     .prose strong { font-weight: 500; }
+    /* color-scheme: light stops browsers painting white corners behind the player in dark mode */
+    .song { display: block; width: 100%; margin: 0.75rem 0 0; border: 0; border-radius: 12px; color-scheme: light; }
+    .listen { margin: 0 0 2rem; }
+    .listen summary { display: inline-block; cursor: pointer; list-style: none; font-size: 14px; color: var(--sage); }
+    .listen summary::-webkit-details-marker { display: none; }
+    .listen summary::before { content: "+"; display: inline-block; width: 1.1rem; font-size: 16px; }
+    .listen[open] summary::before { content: "–"; }
+    .listen summary:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; border-radius: 4px; }
     .photo { margin: 0 0 2rem; }
     .photo img { display: block; width: 100%; height: auto; border-radius: 12px; }
     /* Black-on-white drawings: flip to light ink on a dark card in dark mode; hue-rotate keeps the red copyright red */
@@ -117,6 +132,7 @@
     @media (max-width: 560px) {
       .article-header h1 { font-size: 24px; }
       .nav-links { gap: 1rem; }
+      .song { height: 80px; }
     }
   </style>
   <script src="theme-toggle.js"></script>
@@ -158,6 +174,8 @@
       </ul>
     </div>
 
+    <p class="fyi">FYI: Read the specifics of my year <a href="2026">here</a>.</p>
+
     <div class="prose fade-in">
       <h2 id="graph">Graph of my year</h2>
 
@@ -174,15 +192,20 @@
 
       <h2 id="2019">Was 2019 the last normal year?</h2>
 
-      <p>I’m home for the holidays, and every year, I swear I regress back to my 17-year-old self: I don’t leave my room, Spotify is recommending my high school playlists, and I keep thinking about the boy from third period. (Don’t worry, we keep in touch by stalking each other’s LinkedIns. He has a mustache now.) It’s weird… I’m now old enough for high school to start feeling nostalgic, rather than traumatic. It’s like this Zeigarnik loop that plays in my head whenever I’m back home.</p>
+      <p>I’m home for the holidays, and every year, I swear I regress back to my 17-year-old self: I don’t leave my room, Spotify is recommending my high school playlists, and I keep thinking about the boy from third period. (Don’t worry, we keep in touch these days by stalking each other’s LinkedIns. He has a mustache now.) It’s weird… I’m now old enough for high school to start feeling nostalgic, rather than traumatic. It’s like this Zeigarnik loop that plays in my head whenever I’m back home.</p>
 
-      <p>In sixth grade, they gave us shirts that said “Class of 2020: The Perfect Vision for The Future.” Hindsight 20/20, the irony never ceases to amaze me. It’s as if the universe took that shirt as a personal reminder to turn everything to shit starting in 2020. You can see why I started believing we were living in a simulation after that.</p>
+      <p>In sixth grade, they gave us shirts that said “Class of 2020: The Perfect Vision for The Future.” Hindsight 20/20, the irony never ceases to amaze me. It’s as if the universe took that shirt as a personal reminder to turn everything to shit starting with a global shutdown. You can see why I started believing we were living in a simulation after that.</p>
 
       <p>As cynical as I might sound, I promise it’s just being back in my hometown. While 2019 might have been the last “normal” year, I honestly have lived my best life since. I had a blast in college, met the love of my life, traveled the world, and lived in four cities. Each year that passes, I learn valuable life lessons… like how the dream life I envisioned when I was 17 does not fit what my life looks like today. And thank God, because what did she know?</p>
 
       <h2 id="past-self">Mourning my past self</h2>
 
       <p>There’s a Taylor Swift lyric that goes “How can a person know everything at 18, but nothing at 22?”</p>
+
+      <details class="listen">
+        <summary>Nothing New (feat. Phoebe Bridgers)</summary>
+        <iframe class="song" title="Nothing New (feat. Phoebe Bridgers) by Taylor Swift on Spotify" src="https://open.spotify.com/embed/track/01K4zKU104LyJ8gMb7227B?utm_source=generator&amp;si=6313259373464e9d" width="100%" height="152" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      </details>
 
       <figure class="photo">
         <img class="line-art" src="images/dunning-kruger.png" alt="Hand-drawn Dunning-Kruger graph by Aimee Xu, with knowledge on the vertical axis and age on the horizontal axis. The curve peaks at “me @ 18 thinking I understood the world,” dips at “me @ 22 realizing how much I don’t know,” and climbs again at “me @ 24 discovering this.” Below is the quote “How can a person know everything @ 18 but nothing @ 22?” by T. Swift." width="1886" height="1463" loading="lazy" decoding="async" />
@@ -197,7 +220,7 @@
 
       <h2 id="fulfillment">Fulfillment-maxxing</h2>
 
-      <p>If 2020 was the perfect vision for the future, then so be it. All my generation has ever known is permanent uncertainty (COVID, inflation, AI, Jensen Huang), so this new era we are entering is nothing unexpected for Gen-"unprecedented"-Z.</p>
+      <p>If 2020 was the perfect vision for the future, then so be it. All my generation has ever known is permanent uncertainty (COVID, inflation, AI, Jensen Huang, etc.), so this is nothing new for Gen-"unprecedented"-Z.</p>
 
       <p>School-maxxing makes sense until you cannot find a job. Career-maxxing makes sense until AI takes your job. Grind-maxxing makes sense until you ask yourself “what am I doing this for?” and cannot find a good answer. But if I've learned anything, it's that my generation is scrappy. We're entrepreneurial. We are fully aware of the cards we have been dealt. The best Gen Z can do is optimize for joy and fulfillment. Fulfillment-maxxing, if you will.</p>
 
@@ -205,15 +228,15 @@
 
       <p>In school, I found myself wondering “What’s the point in learning this?” or “How can I apply this in the real world?” And frankly, in the age of AI, I think these questions have become even more top of mind for students, parents, and teachers.</p>
 
-      <p>Let’s say you had an advanced chip you could implant into your brain that has all the world’s knowledge. By implanting it, you can speak any language, understand every book that’s ever been written, and feel any emotion any time. By default, you retain all the knowledge in the world, but you can select to turn off certain subjects; these you must learn without the chip's help.</p>
+      <p>Let’s say you had an advanced chip you could implant into your brain that has all the world’s knowledge. By implanting it, you can speak any language, understand every book that’s ever been written, and feel any emotion any time. By default, you retain all the knowledge in the world, but you can select to turn off certain subjects; these you must learn/feel without the chip's help.</p>
 
       <p>Here are the questions I would ask:</p>
 
       <ol class="callout">
-        <li>Would you switch anything off?</li>
-        <li>What would you keep switched on?</li>
-        <li>Would you still ask your chip for help with the subjects you switched off?</li>
-        <li>Would you feel jealous of people who kept theirs on?</li>
+        <li>Would you agree to get the chip implanted in the first place?</li>
+        <li>What emotions/experiences/topics would you want to experience without your chip?</li>
+        <li>Would you feel fulfillment without the chip or would you simulate the feeling of fulfillment with your chip?</li>
+        <li>Are those who use their chip happier and smarter than those who don't?</li>
       </ol>
 
       <p>While this exercise is (hopefully) theoretical, I keep coming back to it. One of my greatest joys in life is asking others deep questions and learning things from first principles. For instance, I know there are certain emotions and accomplishments I want to experience on my own. Like I would want to feel what it’s like to fall in love on my own, but perhaps I'd use the chip to make heartbreak disappear.</p>
