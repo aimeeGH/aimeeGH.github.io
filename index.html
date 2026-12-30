@@ -156,6 +156,12 @@
       88% { opacity: 0.7; }
       100% { top: var(--land-y); opacity: 0.72; transform: translateX(calc(var(--drift) * -0.5)) rotate(360deg); }
     }
+    /* Matcha bows in the side margins: pinned to the screen while the page scrolls */
+    .margin-bows { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
+    .margin-side { position: absolute; top: 0; bottom: 0; left: 0; overflow: hidden; }
+    .margin-side + .margin-side { left: auto; right: 0; transform: scaleX(-1); }
+    .margin-side svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--bow-dots); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.1 9; stroke-opacity: 0.6; }
+    .margin-side i { position: absolute; background: var(--bow) center / contain no-repeat; }
     .holiday-lights { position: absolute; z-index: 2; top: 0; left: 0; display: block; width: 100%; height: 42px; overflow: visible; pointer-events: none; }
     .lights-wire { fill: none; stroke: #9c8448; stroke-width: 1.7; stroke-linecap: round; }
     .holiday-bulb { animation: holiday-glow 2.8s ease-in-out var(--light-delay) infinite alternate; }
@@ -342,6 +348,7 @@
   <link rel="stylesheet" href="handwriting.css" />
 </head>
 <body>
+  <div class="margin-bows" aria-hidden="true"></div>
   <div class="site-snowfall is-active" aria-hidden="true"></div>
   <div class="container">
     <nav>
@@ -685,6 +692,67 @@
         btn.replaceWith(iframe);
       });
     });
+  </script>
+  <script>
+  // Matcha bows joined by dotted lines, in a diagonal checkerboard down both margins
+  (() => {
+  const root = document.documentElement, layer = document.querySelector('.margin-bows');
+  const CONTENT = 680, MIN_MARGIN = 70; // no bows when the margins are too narrow, such as on phones
+  // [shading, outline, solid tint under the shading]
+  const COLORS = { light: ['#a3bd68', '#34501a'], dark: ['#c3d892', '#edf6cf', '#6f8f56'] };
+
+  // Faint, grainy pencil shading inside; a darker, slightly wobbly pencil outline outside
+  const bowSvg = ([fill, line, base]) => {
+    const loopL = 'M95 48C78 33 42 14 24 27C8 39 18 69 42 69C62 68 80 63 95 60Z M86 51C70 42 46 29 34 36C25 43 32 57 46 57C62 57 74 55 86 53Z';
+    const loopR = 'M107 47C122 32 156 7 176 17C193 27 184 57 162 62C142 66 122 62 107 59Z M116 50C130 40 154 22 168 27C177 33 170 47 158 50C144 54 130 53 116 52Z';
+    const tailL = 'M95 59C70 69 38 94 19 126L28 128L33 136C52 106 76 83 101 65Z';
+    const tailR = 'M104 62C128 78 145 106 150 140L159 135L169 137C163 102 143 73 111 58Z';
+    const knot = 'M94 45C98 42 105 42 109 45C111 51 111 58 109 63C104 66 98 66 94 63C92 57 92 51 94 45Z';
+    const shapes = [tailL, tailR, loopL, loopR, knot];
+    const all = a => shapes.map(d => `<path d="${d}" fill-rule="evenodd" ${a}/>`).join('');
+    let hatch = '';
+    for (let x = -120; x < 210; x += 4.2) hatch += `<path d="M${x} 150L${x + 120 + (x * 7 % 5)} -6"/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" width="400" height="300"><defs>
+      <clipPath id="c">${shapes.map(d => `<path d="${d}" clip-rule="evenodd"/>`).join('')}</clipPath>
+      <filter id="g" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 3.3"/><feComposite in="SourceGraphic" operator="in"/></filter>
+      <filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4 3.2"/><feComposite in="d" operator="in"/></filter></defs>
+      ${base ? all(`fill="${base}"`) : ''}<g filter="url(#g)">${all(`fill="${fill}" opacity=".42"`)}<g clip-path="url(#c)" stroke="${fill}" stroke-width="1.7" opacity=".75">${hatch}</g></g>
+      <g filter="url(#w)" fill="none" stroke="${line}" stroke-linejoin="round" stroke-linecap="round">${all('stroke-width="3.1"')}<path d="M34 36C30 45 34 60 42 69M168 27C173 37 169 53 162 62M89 52L82 54M113 52L120 54" stroke-width="1.9"/></g></svg>`;
+  };
+
+  const drawBows = () => {
+    layer.replaceChildren();
+    const margin = (root.clientWidth - CONTENT) / 2;
+    if (margin < MIN_MARGIN) return;
+    const palette = COLORS[root.dataset.theme === 'dark' ? 'dark' : 'light'];
+    layer.style.setProperty('--bow', `url("data:image/svg+xml,${encodeURIComponent(bowSvg(palette))}")`);
+    layer.style.setProperty('--bow-dots', palette[1]);
+
+    const cols = Math.max(1, Math.min(5, Math.floor(margin / 105)));
+    const dx = margin / cols, dy = Math.max(105, Math.min(dx, 125)), size = Math.min(dx * 0.74, 84);
+    const X = c => (c + 0.5) * dx, Y = r => (r + 0.6) * dy;
+    const side = document.createElement('div');
+    side.className = 'margin-side';
+    side.style.width = `${margin}px`;
+    let lines = '';
+    for (let r = 0; Y(r) - size / 2 < innerHeight; r++) for (let c = 0; c < cols; c++) {
+      if (cols > 1 && (r + c) % 2) continue;
+      const bow = document.createElement('i');
+      bow.style.cssText = `width:${size}px;height:${size * 0.75}px;left:${X(c) - size / 2}px;top:${Y(r) - size * 0.375}px;transform:rotate(${r % 2 ? 7 : -7}deg)`;
+      side.append(bow);
+      for (const step of cols > 1 ? [-1, 1] : [0]) {
+        if (c + step < 0 || c + step >= cols) continue;
+        const ex = step * dx, gap = size * 0.5 / Math.hypot(ex, dy);
+        lines += `<line x1="${X(c) + ex * gap}" y1="${Y(r) + dy * gap}" x2="${X(c + step) - ex * gap}" y2="${Y(r + 1) - dy * gap}"/>`;
+      }
+    }
+    side.insertAdjacentHTML('afterbegin', `<svg>${lines}</svg>`);
+    layer.append(side, side.cloneNode(true)); // the right margin mirrors the left
+  };
+  drawBows();
+  addEventListener('resize', drawBows);
+  new MutationObserver(drawBows).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  })();
   </script>
 </body>
 </html>
