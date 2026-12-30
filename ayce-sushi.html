@@ -327,8 +327,28 @@
   .split-note { margin: 10px 0 0; font-size: 0.8rem; color: var(--fish-muted); }
   .split-dialog [hidden] { display: none; }
 
+  /* Sits left of the theme toggle, or under it on phones */
+  .info-btn {
+    position: absolute;
+    top: 16px;
+    right: 62px;
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 50%;
+    background: #f9c0a3;
+    color: #2b2320;
+    font: italic 700 1.1rem Georgia, serif;
+    cursor: pointer;
+  }
+  .info-btn:hover { background: #f5ae8a; }
+  .about-text p { margin: 0 0 12px; line-height: 1.55; }
+  .about-text h3 { margin: 18px 0 6px; font-size: 0.95rem; }
+  .about-text .about-built { margin: 0; font-size: 0.88rem; color: var(--muted); }
+
   /* Phones: keep the title clear of the theme toggle */
   @media (max-width: 480px) {
+    .info-btn { top: 60px; right: 19px; width: 32px; height: 32px; font-size: 1rem; }
     header { padding: 0 46px; }
     h1 { font-size: 1.3rem; text-wrap: balance; }
   }
@@ -363,6 +383,22 @@
       <button id="reset-btn">Reset all counts</button>
     </div>
   </div>
+
+  <button type="button" class="info-btn" id="info-btn" aria-label="About this project">i</button>
+
+  <dialog class="split-dialog" id="about-dialog" aria-labelledby="about-title">
+    <div class="split-head">
+      <h2 id="about-title">The story behind this</h2>
+      <button type="button" class="remove-btn" id="about-close" aria-label="Close">✕</button>
+    </div>
+    <div class="about-text">
+      <p>I once went out with someone who insisted on splitting the bill based on how many pieces of sushi we each ate. As in, if I ate more, I would have to pay more. He counted the sushi and everything! Talk about a cheap sushi date!</p>
+      <p>Needless to say, that was the last time we hung out. I later discovered AYCE sushi and thought, “What if the person who ate the most sushi didn’t have to pay?”</p>
+      <p>As someone who dreams about raw salmon in her sleep, I liked my odds.</p>
+      <h3>How it was built</h3>
+      <p class="about-built">One page of plain HTML, CSS and JavaScript, made with Claude Code. Your names and counts stay in your own browser.</p>
+    </div>
+  </dialog>
 
   <a class="tip-btn" id="tip-btn" href="https://venmo.com/u/aimxu" rel="noopener">🍣 Buy me sushi?<span class="tip-handle">@aimxu on Venmo</span></a>
   <button type="button" class="split-btn" id="split-btn">Split the Bill</button>
@@ -749,12 +785,18 @@
     chooseSplit(null);
     splitDialog.showModal();
   });
-  document.getElementById('split-close').addEventListener('click', () => splitDialog.close());
-  splitDialog.addEventListener('click', e => {
-    if (e.target !== splitDialog) return;
-    const box = splitDialog.getBoundingClientRect();
-    const inside = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
-    if (!inside) splitDialog.close();
+  const aboutDialog = document.getElementById('about-dialog');
+  document.getElementById('info-btn').addEventListener('click', () => aboutDialog.showModal());
+
+  // Both pop-ups close with their ✕ or a click outside the box
+  [[splitDialog, 'split-close'], [aboutDialog, 'about-close']].forEach(([dialog, closeId]) => {
+    document.getElementById(closeId).addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog) return;
+      const box = dialog.getBoundingClientRect();
+      const inside = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
+      if (!inside) dialog.close();
+    });
   });
   splitOptions.forEach(b => b.addEventListener('click', () => {
     chooseSplit(b.dataset.method);
