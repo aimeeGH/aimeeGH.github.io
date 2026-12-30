@@ -33,6 +33,7 @@ Some pages are different:
 
 - The sushi, rent and Equinox calculators have their own designs and no site menu. Equinox is always dark.
 - `aapi.html` is hidden from search engines on purpose. Keep it out of `sitemap.xml`.
+- `doomscroll-mosaic.html` is Aimee's personal scrapbook, with no site menu. It is hidden like `aapi.html`: keep it out of the menu and `sitemap.xml`. Call the things in it "scraps", never "pins". Scraps are never stored in this repo, which is public. They live in the browser and, if sync is on, in a separate private GitHub repo. `scrap-it.shortcut` is the iPhone Share menu shortcut that sends scraps to that private repo's `inbox/` folder.
 - `piano.html` is live, but its menu link is turned off on every page.
 
 ## Seasonal homepage
