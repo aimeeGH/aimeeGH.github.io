@@ -327,11 +327,11 @@
   .split-note { margin: 10px 0 0; font-size: 0.8rem; color: var(--fish-muted); }
   .split-dialog [hidden] { display: none; }
 
-  /* Sits left of the theme toggle, or under it on phones */
+  /* Top left, mirroring the theme toggle */
   .info-btn {
     position: absolute;
     top: 16px;
-    right: 62px;
+    left: 16px;
     width: 38px;
     height: 38px;
     border: none;
@@ -344,11 +344,14 @@
   .info-btn:hover { background: #f5ae8a; }
   .about-text p { margin: 0 0 12px; line-height: 1.55; }
   .about-text h3 { margin: 18px 0 6px; font-size: 0.95rem; }
-  .about-text .about-built { margin: 0; font-size: 0.88rem; color: var(--muted); }
+  /* Salmon in both light and dark mode */
+  #about-dialog { background: #f9c0a3; color: #2b2320; border-color: #e59f7d; }
+  #about-dialog .remove-btn { color: #6b3620; }
+  .tool-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .tool-pills li { padding: 5px 12px; border-radius: 999px; background: #fff8f0; font-size: 0.82rem; font-weight: 600; }
 
   /* Phones: keep the title clear of the theme toggle */
   @media (max-width: 480px) {
-    .info-btn { top: 60px; right: 19px; width: 32px; height: 32px; font-size: 1rem; }
     header { padding: 0 46px; }
     h1 { font-size: 1.3rem; text-wrap: balance; }
   }
@@ -396,7 +399,14 @@
       <p>Needless to say, that was the last time we hung out. I later discovered AYCE sushi and thought, “What if the person who ate the most sushi didn’t have to pay?”</p>
       <p>As someone who dreams about raw salmon in her sleep, I liked my odds.</p>
       <h3>How it was built</h3>
-      <p class="about-built">One page of plain HTML, CSS and JavaScript, made with Claude Code. Your names and counts stay in your own browser.</p>
+      <ul class="tool-pills">
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+        <li>localStorage</li>
+        <li>Claude Code</li>
+        <li>GitHub Pages</li>
+      </ul>
     </div>
   </dialog>
 
