@@ -48,28 +48,32 @@
           ? savedTheme
           : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       } catch (e) {}
-      // Previews: add ?preview=newyear (January) or ?preview=feb1 (Feb 1 onward) to the address.
+      // Previews: add ?preview=newyear (January), ?preview=feb1 (February) or ?preview=mar1 (Mar 1 onward) to the address.
       const preview = new URLSearchParams(location.search).get('preview');
       // Midnight on Jan 1, 2027 in Pacific Time (08:00 UTC): swap the Season's Greetings video for the New Year photo.
       const newYearAt = new Date('2027-01-01T08:00:00Z');
       // Midnight on Feb 1, 2027 Pacific Time: the black and gold January look and the Happy New Year section go away.
       const januaryEndsAt = new Date('2027-02-01T08:00:00Z');
+      // Midnight on Mar 1, 2027 Pacific Time: the pink bows and black lace of February go away.
+      const februaryEndsAt = new Date('2027-03-01T08:00:00Z');
       const updateNewYear = () => {
         const now = new Date();
-        const isNewYear = preview === 'newyear' || preview === 'feb1' || now >= newYearAt;
+        const isNewYear = ['newyear', 'feb1', 'mar1'].includes(preview) || now >= newYearAt;
         const isJanuary = preview ? preview === 'newyear' : now >= newYearAt && now < januaryEndsAt;
+        const isFebruary = preview ? preview === 'feb1' : now >= januaryEndsAt && now < februaryEndsAt;
+        document.documentElement.classList.toggle('february', isFebruary);
         document.documentElement.classList.toggle('new-year', isNewYear);
         document.documentElement.classList.toggle('new-years-day', isJanuary);
         document.documentElement.classList.toggle('greetings-over', isNewYear && !isJanuary);
         document.dispatchEvent(new Event('greetingchange'));
-        const nextChange = [newYearAt, januaryEndsAt].find(date => now < date);
+        const nextChange = [newYearAt, januaryEndsAt, februaryEndsAt].find(date => now < date);
         if (nextChange && !preview) {
           window.setTimeout(updateNewYear, Math.min(nextChange.getTime() - now.getTime(), 2147000000));
         }
       };
       updateNewYear();
       const holidayStartsAt = new Date(2026, 11, 1);
-      // Snow, lights and holiday colors stay on until midnight Apr 1, 2027 Pacific Time (07:00 UTC).
+      // Snow and holiday colors stay on (the string lights end Jan 1) until midnight Apr 1, 2027 Pacific Time (07:00 UTC).
       const holidayEndsAt = new Date('2027-04-01T07:00:00Z');
       const updateHolidayTheme = () => {
         const now = new Date();
@@ -149,7 +153,8 @@
     }
     :root[data-theme="dark"] .site-snowflake { color: rgba(255,255,255,0.7); }
     :root:not(.holiday-theme) .site-snowfall,
-    :root:not(.holiday-theme) .holiday-lights { display: none; }
+    :root:not(.holiday-theme) .holiday-lights,
+    :root.new-year .holiday-lights { display: none; } /* string lights come down on Jan 1 */
     @keyframes site-snowfall {
       0% { top: -1.5rem; opacity: 0; transform: translateX(0) rotate(0deg); }
       10% { opacity: 0.75; }
@@ -157,12 +162,16 @@
       88% { opacity: 0.7; }
       100% { top: var(--land-y); opacity: 0.72; transform: translateX(calc(var(--drift) * -0.5)) rotate(360deg); }
     }
-    /* Bows in the side margins (matcha, or gold in January): pinned to the screen while the page scrolls */
+    /* Bows in the side margins (matcha, gold in January, pink in February): pinned to the screen while the page scrolls */
     .margin-bows { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
     .margin-side { position: absolute; top: 0; bottom: 0; left: 0; overflow: hidden; }
     .margin-side + .margin-side { left: auto; right: 0; transform: scaleX(-1); }
     .margin-side svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--bow-dots); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.1 9; stroke-opacity: 0.6; }
     .margin-side i { position: absolute; background: var(--bow) center / contain no-repeat; }
+    /* February dark mode: black lace behind the bows, with a scalloped edge facing the page */
+    .margin-side .lace { position: absolute; inset: 0; background-image: var(--lace);
+      -webkit-mask: linear-gradient(to left, transparent 16px, #000 16.5px), radial-gradient(circle at calc(100% - 16px) 50%, #000 14px, transparent 14.6px) 0 0 / 100% 30px; mask: linear-gradient(to left, transparent 16px, #000 16.5px), radial-gradient(circle at calc(100% - 16px) 50%, #000 14px, transparent 14.6px) 0 0 / 100% 30px; }
+    .margin-side .lace-edge { position: absolute; top: 0; bottom: 0; right: 0; width: 18px; background: var(--lace-edge) 0 0 / 18px 30px; }
     .holiday-lights { position: absolute; z-index: 2; top: 0; left: 0; display: block; width: 100%; height: 42px; overflow: visible; pointer-events: none; }
     .lights-wire { fill: none; stroke: #9c8448; stroke-width: 1.7; stroke-linecap: round; }
     .holiday-bulb { animation: holiday-glow 2.8s ease-in-out var(--light-delay) infinite alternate; }
@@ -705,6 +714,7 @@
   // [shading, outline, solid tint under the shading]
   const MATCHA = { light: ['#a3bd68', '#34501a'], dark: ['#c3d892', '#edf6cf', '#6f8f56'] };
   const GOLD = { light: ['#e0b23c', '#7a5510'], dark: ['#f2d27a', '#fff1c4', '#b48c34'] };
+  const PINK = { light: ['#f09ab2', '#8a2a48'], dark: ['#f7b6c8', '#ffe1e9', '#c9788f'] };
 
   // Faint, grainy pencil shading inside; a darker, slightly wobbly pencil outline outside
   const bowSvg = ([fill, line, base]) => {
@@ -725,11 +735,30 @@
       <g filter="url(#w)" fill="none" stroke="${line}" stroke-linejoin="round" stroke-linecap="round">${all('stroke-width="3.1"')}<path d="M34 36C30 45 34 60 42 69M168 27C173 37 169 53 162 62M89 52L82 54M113 52L120 54" stroke-width="1.9"/></g></svg>`;
   };
 
+  // An original rose lace: dark roses and leaves worked over a fine net, as a seamless 260px tile
+  const laceSvg = () => {
+    const T = 260, cloth = '#070607', thread = '#a08d96';
+    const ring = (R, lobes, depth, turn) => { let d = ''; for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, q = R * (1 - depth + depth * Math.abs(Math.sin(a * lobes / 2 + turn))); d += `${i ? 'L' : 'M'}${(Math.cos(a) * q).toFixed(1)} ${(Math.sin(a) * q).toFixed(1)}`; } return d + 'Z'; };
+    const rose = (x, y, k, turn) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})"><path d="${ring(44, 7, .16, 0)}" fill="${cloth}" stroke="${thread}" stroke-width="1.1"/><g fill="none" stroke="${thread}" stroke-width="1.2" stroke-dasharray="2.2 1.5"><path d="${ring(33, 6, .18, .5)}"/><path d="${ring(22, 5, .2, 1.1)}"/><path d="M-11 3C-11 -9 7 -13 11 -2C13 8 -1 13 -5 5C-7 -1 2 -5 4 1"/></g></g>`;
+    const leaf = (x, y, k, turn) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})"><path d="M0 0C8 -15 30 -17 46 0C30 15 8 14 0 0Z" fill="${cloth}" stroke="${thread}" stroke-width="1.1"/><path d="M4 0H40M13 0L19 -7M22 0L29 -7M13 0L19 6M22 0L29 6" fill="none" stroke="${thread}" stroke-width="1" stroke-dasharray="2 1.4"/></g>`;
+    const bud = (x, y) => `<circle cx="${x}" cy="${y}" r="5.500" fill="${cloth}" stroke="${thread}"/><circle cx="${x}" cy="${y}" r="1.500" fill="${thread}"/>`;
+    const art = `<g fill="none" stroke="${cloth}" stroke-width="4.500"><path d="M65 70C110 95 125 145 195 200M195 200C235 225 262 270 325 330M65 70C30 120 20 170 -65 200M195 200C215 140 260 110 325 70"/></g>`
+      + leaf(104, 84, 1, 28) + leaf(94, 106, .85, 74) + leaf(22, 92, .95, 128) + leaf(36, 32, .85, 222) + leaf(98, 40, .9, -38)
+      + leaf(152, 176, .95, 208) + leaf(166, 232, .9, 140) + leaf(232, 172, 1, -44) + leaf(238, 214, .85, 18) + leaf(192, 154, .8, -104)
+      + rose(65, 70, 1, 10) + rose(195, 200, 1.05, 200) + rose(192, 62, .55, 60) + rose(62, 196, .55, 140)
+      + [[150, 30], [160, 104], [130, 128], [232, 96], [20, 160], [108, 172], [96, 232], [30, 238], [128, 4]].map(p => bud(...p)).join('');
+    let all = '';
+    for (const ox of [-T, 0, T]) for (const oy of [-T, 0, T]) all += `<use href="#a" x="${ox}" y="${oy}"/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${T}" height="${T}" viewBox="0 0 ${T} ${T}" preserveAspectRatio="none"><defs><pattern id="n" width="6.500" height="6.500" patternUnits="userSpaceOnUse"><path d="M0 0L6.500 6.500M6.500 0L0 6.500" stroke="${thread}" stroke-width=".7" opacity=".55"/></pattern><g id="a">${art}</g></defs><rect width="${T}" height="${T}" fill="url(#n)"/>${all}</svg>`;
+  };
+  const edgeSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="30"><path d="M2 0A14.500 14.500 0 0 1 2 30" fill="none" stroke="#a08d96" stroke-width="1.600"/><circle cx="16" cy="15" r="1.600" fill="#a08d96"/></svg>`;
+  const asUrl = svg => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   const drawBows = () => {
     layer.replaceChildren();
     const margin = (root.clientWidth - CONTENT) / 2;
     if (margin < MIN_MARGIN) return;
-    const palette = (root.classList.contains('new-years-day') ? GOLD : MATCHA)[root.dataset.theme === 'dark' ? 'dark' : 'light'];
+    const february = root.classList.contains('february'), dark = root.dataset.theme === 'dark';
+    const palette = (february ? PINK : root.classList.contains('new-years-day') ? GOLD : MATCHA)[dark ? 'dark' : 'light'];
     layer.style.setProperty('--bow', `url("data:image/svg+xml,${encodeURIComponent(bowSvg(palette))}")`);
     layer.style.setProperty('--bow-dots', palette[1]);
 
@@ -752,6 +781,17 @@
       }
     }
     side.insertAdjacentHTML('afterbegin', `<svg>${lines}</svg>`);
+    if (february && dark) {
+      layer.style.setProperty('--lace', asUrl(laceSvg()));
+      layer.style.setProperty('--lace-edge', asUrl(edgeSvg));
+      // One lace tile spans two columns and two rows of bows, so a rose sits behind each bow
+      const tileW = cols > 1 && dx <= dy * 1.4 ? dx * 2 : dy * 2;
+      const cloth = document.createElement('div'), edge = document.createElement('div');
+      cloth.className = 'lace'; edge.className = 'lace-edge';
+      cloth.style.backgroundSize = `${tileW}px ${dy * 2}px`;
+      cloth.style.backgroundPosition = `${dx / 2 - tileW / 4}px ${dy * 0.06}px`;
+      side.prepend(cloth, edge);
+    }
     layer.append(side, side.cloneNode(true)); // the right margin mirrors the left
   };
   drawBows();
