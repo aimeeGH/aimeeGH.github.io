@@ -310,6 +310,19 @@
   .split-name { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
   .split-pays { text-align: right; font-size: 1.15rem; font-weight: 700; }
   .split-unit { font-size: 0.78rem; font-weight: 400; color: var(--fish-muted); }
+  .split-tie { margin: 4px 0 12px; text-align: center; font-weight: 600; }
+  .podium {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 8px;
+    margin: 6px 0 10px;
+    border-bottom: 2px solid var(--fish-strong);
+  }
+  .podium-spot { flex: 0 1 88px; min-width: 0; text-align: center; font-size: 0.85rem; }
+  .podium-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .podium-count { font-size: 0.78rem; color: var(--fish-muted); }
+  .podium-bar { margin-top: 4px; border-radius: 4px 4px 0 0; background: var(--fish-strong); }
   .split-results { margin-top: 10px; scroll-margin-top: 10px; }
   .split-note { margin: 10px 0 0; font-size: 0.8rem; color: var(--fish-muted); }
   .split-dialog [hidden] { display: none; }
@@ -351,7 +364,7 @@
     </div>
   </div>
 
-  <a class="tip-btn" href="https://venmo.com/aimxu?txn=pay&amp;note=Sushi+for+Aimee" target="_blank" rel="noopener">🍣 Buy me sushi<span class="tip-handle">@aimxu on Venmo</span></a>
+  <a class="tip-btn" id="tip-btn" href="https://venmo.com/u/aimxu" rel="noopener">🍣 Buy me sushi<span class="tip-handle">@aimxu on Venmo</span></a>
   <button type="button" class="split-btn" id="split-btn">Split the Bill</button>
 
   <dialog class="split-dialog" id="split-dialog" aria-labelledby="split-title">
@@ -580,6 +593,14 @@
     }
   });
 
+  // On phones Venmo redirects payment links to venmo://, which can fail in the browser,
+  // so phones keep the plain profile link and only desktop gets the pre-filled payment.
+  if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    const tipBtn = document.getElementById('tip-btn');
+    tipBtn.href = 'https://venmo.com/aimxu?txn=pay&note=Sushi+for+Aimee';
+    tipBtn.target = '_blank';
+  }
+
   // --- Split the bill ---
   const splitDialog = document.getElementById('split-dialog');
   const splitOptions = document.querySelectorAll('.split-option');
@@ -587,24 +608,48 @@
   const splitResults = document.getElementById('split-results');
   const splitNote = document.getElementById('split-note');
 
-  // One meal is free for whoever ate the most. 'loser': whoever ate the least covers it.
-  // 'group': everyone but the winner covers it. Ties share the free meal / the cost evenly.
+  // There can only be one winner: a tie for first means everyone pays for their own.
+  // Otherwise the winner's meal is covered by whoever ate the least ('loser', shared if
+  // tied for last) or by everyone else ('group').
   function splitBill(people, mealCost, method) {
     const counts = people.map(f => f.count);
     const most = Math.max(...counts);
     const least = Math.min(...counts);
+    const hasWinner = counts.filter(c => c === most).length === 1;
     const isPayer = f => method === 'loser' ? f.count === least : f.count !== most;
-    const winners = people.filter(f => f.count === most).length;
     const payers = people.filter(isPayer).length;
 
     return people.map(f => {
       let pays = mealCost;
-      if (most !== least) {
-        if (f.count === most) pays -= mealCost / winners;
-        if (isPayer(f)) pays += mealCost / payers;
+      if (hasWinner) {
+        if (f.count === most) pays = 0;
+        else if (isPayer(f)) pays += mealCost / payers;
       }
       return { name: f.name, count: f.count, pays };
     });
+  }
+
+  // Top three by pieces eaten, bar heights proportional to the counts, first place in the middle
+  function addPodium(sorted) {
+    const top = sorted.slice(0, 3).filter(f => f.count > 0);
+    if (!top.length) return;
+    const podium = document.createElement('div');
+    podium.className = 'podium';
+    const spots = top.map(f => {
+      const rank = sorted.findIndex(o => o.count === f.count);
+      const spot = document.createElement('div');
+      spot.className = 'podium-spot';
+      [['medal', ['🏆', '🥈', '🥉'][rank]], ['name', f.name], ['count', `${f.count} sushi`], ['bar', '']].forEach(([part, text]) => {
+        const el = document.createElement('div');
+        el.className = `podium-${part}`;
+        el.textContent = text;
+        if (part === 'bar') el.style.height = `${Math.max(2, 100 * f.count / top[0].count)}px`;
+        spot.appendChild(el);
+      });
+      return spot;
+    });
+    podium.append(...[spots[1], spots[0], spots[2]].filter(Boolean));
+    splitResults.appendChild(podium);
   }
 
   // Round to whole cents so the amounts add up to the bill. Leftover cents go to the
@@ -676,6 +721,13 @@
     const sorted = [...friends].sort((a, b) => b.count - a.count);
 
     splitResults.replaceChildren();
+    if (sorted[0].count === sorted[1].count) {
+      const tie = document.createElement('p');
+      tie.className = 'split-tie';
+      tie.textContent = "It's a tie for first! No winner, so everyone pays their own.";
+      splitResults.appendChild(tie);
+    }
+    addPodium(sorted);
     const total = mealCost * friends.length;
     const split = splitBill(sorted, mealCost, splitDetails.dataset.method);
     const amounts = roundToCents(split.map(p => p.pays), total);
@@ -685,9 +737,7 @@
     addSplitRow('Total', money(total));
     splitResults.hidden = false;
 
-    const allTied = sorted[0].count === sorted[sorted.length - 1].count;
-    showNote((allTied ? 'Everyone is tied, so everyone pays for their own. ' : '')
-      + '$/sushi is the AYCE price before tax and tip ÷ pieces eaten.');
+    showNote('$/sushi is the AYCE price before tax and tip ÷ pieces eaten.');
 
     // Close the phone keyboard and bring the results into view
     document.activeElement.blur();
