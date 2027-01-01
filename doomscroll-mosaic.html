@@ -12,6 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
   <style>
+    /* Aimee's own handwriting, for captions and notes. Characters it lacks (numbers, dashes, &) fall back to Nanum Pen Script. */
+    @font-face { font-family: "Aimee Handwriting"; src: url("fonts/aimee-handwriting.ttf") format("truetype"); font-display: swap; size-adjust: 170%; ascent-override: 59%; descent-override: 0%; line-gap-override: 0%; }
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
       --sage: #7a9e7e;
@@ -114,12 +116,12 @@
       background: var(--green); display: grid; place-items: center;
     }
     .paper .play svg { width: 14px; height: 14px; fill: var(--on-green); margin-left: 2px; }
-    .paper .cap { flex: none; height: 42px; padding: 5px 4px 0; display: flex; align-items: center; font-family: 'Nanum Pen Script', cursive; font-size: 20px; line-height: 0.9; }
+    .paper .cap { flex: none; height: 42px; padding: 5px 4px 0; display: flex; align-items: center; font-family: "Aimee Handwriting", 'Nanum Pen Script', cursive; letter-spacing: -0.07em; font-size: 20px; line-height: 0.9; }
     .paper .cap span, .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
     .tile.words { filter: drop-shadow(0 2px 3px rgba(40,25,10,0.4)); }
     .tile.words .paper { padding: 16px; justify-content: space-between; box-shadow: none; }
-    .tile.words .big { font-family: 'Nanum Pen Script', cursive; overflow-wrap: anywhere; }
+    .tile.words .big { font-family: "Aimee Handwriting", 'Nanum Pen Script', cursive; letter-spacing: -0.07em; overflow-wrap: anywhere; }
     .tile.words .small { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; }
     .tone-0 .paper { background: linear-gradient(90deg, transparent 9px, rgba(205,90,100,0.45) 9px 10px, transparent 10px), repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), rgba(80,120,170,0.35) calc(var(--line) - 1px) var(--line)) 0 14px, var(--ruled); }
     .tone-1 .paper { background: var(--pink); }
@@ -163,7 +165,7 @@
     .stage iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
     .stage.tall iframe { width: min(100%, 440px); height: min(80dvh, 760px); aspect-ratio: auto; }
     .stage.short iframe { width: auto; height: min(80dvh, 720px); aspect-ratio: 9 / 16; max-width: 100%; }
-    .stage .text { font-family: 'Nanum Pen Script', cursive; font-size: 34px; line-height: 1.1; padding: 2rem; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 60ch; }
+    .stage .text { font-family: "Aimee Handwriting", 'Nanum Pen Script', cursive; letter-spacing: -0.07em; font-size: 34px; line-height: 1.1; padding: 2rem; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 60ch; }
     .side { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
     .side label, .setup label { font-size: 13px; color: var(--text-muted); display: grid; gap: 4px; }
     .side .row { display: flex; gap: 6px; flex-wrap: wrap; }

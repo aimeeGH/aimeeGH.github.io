@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doomscroll Mosaic | Aimee Xu</title>
+  <!-- Hidden on purpose: not in the menu or sitemap.xml, and search engines are asked to skip it -->
+  <meta name="robots" content="noindex" />
+  <!-- "Skydive" is a trial version of doomscroll-mosaic.html. It keeps its own browser storage and needs its own
+       GitHub repository, so it can't read or change the original's scraps or key. -->
+  <link rel="icon" type="image/jpeg" href="website-favicon.jpg" />
+  <link rel="apple-touch-icon" href="website-favicon.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --sage: #7a9e7e;
+      --sage-light: #eef3ee;
+      --sage-mid: #b8cfba;
+      --text: #2b2622;
+      --text-muted: #5d5347;
+      --border: rgba(60,40,20,0.2);
+      --bg: #d8c4a0;
+      --card-bg: #fffdf7;
+      --green: #1f6b45;
+      --on-green: #f6f1e7;
+      --print: #fffdf7;
+      --ink: #2b2622;
+      --ruled: #fdf8e6;
+      --graph: #eef3ea;
+      --pink: #f3cfd6;
+      --kraft: #c4a677;
+      --tape-1: rgba(151,184,152,0.86);
+      --tape-2: rgba(240,170,186,0.86);
+      --tape-3: rgba(240,206,110,0.86);
+    }
+    /* Dark mode is a black-page photo album. "html" makes these win over theme-toggle.js */
+    html:root[data-theme="dark"] {
+      --bg: #1b1916;
+      --card-bg: #2a2723;
+      --green: #2f4a35;
+      --on-green: #d9ead8;
+      --print: #e6dfcf;
+      --ink: #2b2622;
+      --ruled: #e2dac2;
+      --graph: #d3dccf;
+      --pink: #d9aeb7;
+      --kraft: #a98c60;
+    }
+    [hidden] { display: none !important; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: clip; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+
+    .page { overflow-x: clip; padding: 0 12px; min-height: 100vh; display: flex; flex-direction: column; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; }
+    .nav-name { font-size: 15px; font-weight: 500; text-decoration: none; }
+    nav, nav .nav-links { flex-wrap: nowrap !important; }
+    nav .nav-links { flex: none !important; list-style: none; }
+    .book { flex: 1; font-family: 'Nanum Pen Script', cursive; font-weight: 400; font-size: 32px; line-height: 1; padding: 6px 12px 0; }
+
+    .btn {
+      min-height: 40px; padding: 0 14px; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--card-bg); color: var(--text); font-size: 14px; white-space: nowrap; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; transition: border-color 0.15s;
+    }
+    .btn:hover { border-color: var(--sage); }
+    .btn.main { background: var(--green); color: var(--on-green); border-color: transparent; }
+    .btn.plain { background: none; border-color: transparent; color: var(--text-muted); }
+    .field {
+      width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--border);
+      border-radius: 8px; background: var(--card-bg); font-size: 16px;
+    }
+    textarea.field { resize: vertical; line-height: 1.5; }
+
+    /* Add bar */
+    .add { display: flex; gap: 6px; }
+    .add .field { flex: 1; min-width: 0; }
+
+    /* Search and sync */
+    .bar { position: relative; z-index: 6; display: flex; align-items: center; gap: 6px; padding: 6px 0; }
+    .bar .search { flex: 1; min-width: 0; min-height: 34px; padding: 4px 12px; }
+    .bar .btn { min-height: 34px; font-size: 13px; }
+
+    .syncline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 0 2px 4px; font-size: 13px; }
+    .syncline .btn { min-height: 34px; font-size: 13px; }
+
+    /* Mosaic: positions and sizes are worked out in the script. Each scrap is a .tile holding a
+       .paper (the photo print or note) with strips of tape stuck over its edges. */
+    .board { position: relative; margin-top: 8px; }
+    .tile {
+      position: absolute; border: 0; background: none; text-align: left; color: var(--ink);
+      transform: rotate(var(--tilt, 0deg)) scale(1.012); transition: transform 0.18s ease;
+    }
+    button.tile:hover, .tile:focus-visible { z-index: 5; transform: rotate(0deg) scale(1.03); }
+    .tile:focus-visible { outline-width: 3px; }
+    .paper {
+      position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column;
+      background: var(--print); box-shadow: 0 1px 2px rgba(40,25,10,0.35), 0 3px 9px rgba(40,25,10,0.28);
+    }
+    .tile.photo .paper { padding: 7px; }
+    .tape { position: absolute; width: 74px; height: 23px; z-index: 1; pointer-events: none;
+      clip-path: polygon(0 0, 3% 17%, 0 34%, 3% 50%, 0 67%, 3% 84%, 0 100%, 100% 100%, 97% 84%, 100% 67%, 97% 50%, 100% 34%, 97% 17%, 100% 0); }
+    .tape.top { left: 50%; top: -11px; margin-left: -46px; width: 92px; transform: rotate(var(--lean, -2deg)); }
+    .tape.left { left: -20px; top: 4px; transform: rotate(-42deg); }
+    .tape.right { right: -20px; top: 4px; transform: rotate(42deg); }
+    .tape.dated { font-family: 'Nanum Pen Script', cursive; font-size: 20px; line-height: 24px; text-align: center; white-space: nowrap; color: #2b2622; }
+    .wash-0 { background: repeating-linear-gradient(115deg, rgba(255,255,255,0.3) 0 4px, transparent 4px 11px), var(--tape-1); }
+    .wash-1 { background: linear-gradient(90deg, rgba(255,255,255,0.28) 50%, transparent 50%) 0 0 / 10px 10px, linear-gradient(rgba(255,255,255,0.28) 50%, transparent 50%) 0 0 / 10px 10px, var(--tape-2); }
+    .wash-2 { background: radial-gradient(circle, rgba(255,255,255,0.5) 2px, transparent 2.5px) 0 0 / 10px 10px, var(--tape-3); }
+
+    .flag { position: absolute; z-index: 2; right: 8px; bottom: 8px; padding: 3px 9px; border-radius: 6px; background: var(--green); color: var(--on-green); font-size: 12px; pointer-events: none; }
+
+    .paper .pic { flex: 1; min-height: 0; width: 100%; position: relative; background: var(--sage-light); }
+    .paper img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+    .paper .play {
+      position: absolute; left: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%;
+      background: var(--green); display: grid; place-items: center;
+    }
+    .paper .play svg { width: 14px; height: 14px; fill: var(--on-green); margin-left: 2px; }
+    .paper .cap { flex: none; height: 42px; padding: 5px 4px 0; display: flex; align-items: center; font-family: 'Nanum Pen Script', cursive; font-size: 20px; line-height: 0.9; }
+    .paper .cap span, .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+    .tile.words { filter: drop-shadow(0 2px 3px rgba(40,25,10,0.4)); }
+    .tile.words .paper { padding: 16px; justify-content: space-between; box-shadow: none; }
+    .tile.words .big { font-family: 'Nanum Pen Script', cursive; overflow-wrap: anywhere; }
+    .tile.words .small { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; }
+    .tone-0 .paper { background: linear-gradient(90deg, transparent 9px, rgba(205,90,100,0.45) 9px 10px, transparent 10px), repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), rgba(80,120,170,0.35) calc(var(--line) - 1px) var(--line)) 0 14px, var(--ruled); }
+    .tone-1 .paper { background: var(--pink); }
+    .tone-2 .paper { background: linear-gradient(rgba(70,110,80,0.2) 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(90deg, rgba(70,110,80,0.2) 1px, transparent 1px) 0 0 / 16px 16px, var(--graph); }
+
+    .tile.end .paper { background: var(--kraft); padding: 12px; align-items: center; justify-content: center; font-family: 'Nanum Pen Script', cursive; font-size: 20px; line-height: 1; text-align: center; }
+    .tile.end b { font-weight: 400; font-size: 32px; }
+
+    .empty { position: relative; min-height: 60vh; padding: 2.5rem; color: var(--ink); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 1rem; background: var(--print); box-shadow: 0 3px 9px rgba(40,25,10,0.28); margin-top: 14px; }
+    .empty h1 { font-family: 'Nanum Pen Script', cursive; font-weight: 400; font-size: clamp(42px, 7vw, 76px); line-height: 0.95; }
+    .empty p { max-width: 46ch; }
+    .empty .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    body.dropping .board { outline: 4px dashed var(--green); outline-offset: -2px; }
+
+    @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+
+    /* Strip that appears after saving something */
+    .kept {
+      position: fixed; z-index: 20; left: 12px; right: 12px; bottom: 12px; margin: 0 auto; max-width: 720px;
+      padding: 12px; border-radius: 12px; background: var(--card-bg); border: 1px solid var(--border);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.18); display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .kept label { font-size: 14px; flex: 1 0 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .kept .why { flex: 1 1 200px; width: auto; }
+    .kept .when { flex: 0 0 160px; width: 160px; }
+    .toast {
+      position: fixed; z-index: 30; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px);
+      background: var(--text); color: var(--bg); border-radius: 10px; padding: 10px 16px; font-size: 14px; display: flex; gap: 14px; align-items: center;
+    }
+    .toast button { background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; min-height: 28px; }
+
+    dialog {
+      margin: auto; border: 0; border-radius: 12px; background: var(--card-bg); color: var(--text);
+      max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); overflow: auto;
+    }
+    dialog::backdrop { background: rgba(15,20,16,0.72); }
+    #view { width: 1080px; }
+    .view { display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
+    .stage { background: var(--sage-light); display: grid; place-items: center; min-height: 320px; }
+    .stage img { max-width: 100%; max-height: calc(100dvh - 24px); display: block; }
+    .stage iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
+    .stage.tall iframe { width: min(100%, 440px); height: min(80dvh, 760px); aspect-ratio: auto; }
+    .stage.short iframe { width: auto; height: min(80dvh, 720px); aspect-ratio: 9 / 16; max-width: 100%; }
+    .stage .text { font-family: 'Nanum Pen Script', cursive; font-size: 34px; line-height: 1.1; padding: 2rem; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 60ch; }
+    .side { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .side label, .setup label { font-size: 13px; color: var(--text-muted); display: grid; gap: 4px; }
+    .side .row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .side .row .btn { flex: 1; }
+    .side .push { margin-top: auto; }
+
+    #setup { width: 540px; }
+    .setup { padding: 20px; display: grid; gap: 14px; font-size: 14px; }
+    .setup h2 { font-size: 20px; font-weight: 500; }
+    .setup h3 { font-size: 15px; font-weight: 500; }
+    .setup ol { padding-left: 1.2rem; display: grid; gap: 6px; }
+    .setup a { color: inherit; text-decoration-color: var(--sage); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    .setup .row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .setup hr { border: 0; border-top: 1px solid var(--border); }
+    .setup form, .setup section { display: grid; gap: 14px; }
+    .setup :is(h2, h3):focus { outline: none; }
+    .setup .note { color: var(--text-muted); font-size: 13px; }
+    .setup summary { cursor: pointer; font-weight: 500; min-height: 32px; display: list-item; align-content: center; }
+    .setup details > * + * { margin-top: 8px; }
+    .setup b { overflow-wrap: anywhere; }
+
+    /* Two versions of one scrap, side by side */
+    #compare { width: 760px; }
+    .versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+    .setup .version { align-content: start; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; }
+    .version img { width: 100%; max-height: 200px; object-fit: contain; object-position: left; }
+    .version dt { font-size: 13px; color: var(--text-muted); }
+    .version dd { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .version .differs { border-left: 3px solid var(--sage); padding-left: 9px; }
+
+    #revisit { width: 480px; }
+    #revisit img { max-width: 100%; max-height: 38dvh; justify-self: center; }
+    .setup .reason { font-family: 'Nanum Pen Script', cursive; font-size: 32px; line-height: 1.05; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    .problem { color: #a3341f; }
+    :root[data-theme="dark"] .problem { color: #f0a08f; }
+
+    footer { padding: 1rem 0; display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+    .footer-left { font-size: 12px; color: var(--text-muted); }
+    .footer-links a { font-size: 12px; color: var(--text-muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--sage); }
+
+    @media (max-width: 760px) {
+      .view { grid-template-columns: 1fr; }
+      .stage { min-height: 0; }
+      .stage img { max-height: 62dvh; }
+    }
+    @media (max-width: 560px) {
+      .page { padding: 0 6px; }
+      nav { padding: 0.75rem 6px; }
+      .book { font-size: 27px; white-space: nowrap; padding: 6px 6px 0; }
+      .add { flex-wrap: wrap; }
+      .add .field { flex: 1 0 100%; }
+      .add .btn { flex: 1; min-height: 44px; }
+      .bar { flex-wrap: wrap; }
+      .bar .search { flex: 1 0 100%; min-height: 40px; }
+      .bar .btn { flex: 1; min-height: 44px; }
+      .syncline .btn, .setup .btn { min-height: 44px; }
+      .setup .row .btn { flex: 1 1 auto; white-space: normal; }
+      .kept .when { flex: 1 1 130px; }
+    }
+  </style>
+  <script src="theme-toggle.js"></script>
+  <link rel="stylesheet" href="handwriting.css" />
+</head>
+<body>
+  <div class="page">
+    <nav>
+      <a href="/" class="nav-name">Aimee Xu</a>
+      <h1 class="book">doomscroll mosaic</h1>
+      <ul class="nav-links">
+      </ul>
+    </nav>
+
+    <main>
+      <form class="add" id="add">
+        <input class="field" id="addText" type="text" autocomplete="off" aria-label="Paste a screenshot or link, or write a thought" placeholder="Paste a screenshot or link, or write a thought" />
+        <button class="btn main" type="submit">Stick it</button>
+        <button class="btn" type="button" id="pasteBtn">Paste</button>
+        <button class="btn" type="button" id="photosBtn">Add photos</button>
+        <input type="file" id="files" accept="image/*" multiple hidden />
+      </form>
+      <div class="bar" id="bar">
+        <input class="field search" id="search" type="search" placeholder="Search" aria-label="Search notes, titles and links" />
+        <button class="btn" type="button" id="revisitBtn">Revisit a scrap</button>
+        <button class="btn" type="button" id="syncBtn">Local only · Set up sync</button>
+      </div>
+      <div class="syncline" id="syncLine" hidden>
+        <span id="syncText" role="status"></span>
+        <button class="btn" type="button" id="conflictBtn" hidden></button>
+      </div>
+      <div class="board" id="board"></div>
+    </main>
+
+    <footer>
+      <span class="footer-left">© 2026 Aimee Xu</span>
+      <div class="footer-links">
+        <a href="https://www.youtube.com/@aimxu" target="_blank" rel="noopener">YouTube</a>
+      </div>
+    </footer>
+  </div>
+
+  <form class="kept" id="kept" hidden>
+    <label for="why"><span id="keptText"></span></label>
+    <input class="field why" id="why" type="text" autocomplete="off" placeholder="What made you stop scrolling?" />
+    <input class="field when" id="when" type="date" aria-label="Day you saw it" />
+    <button class="btn main" type="submit">Done</button>
+  </form>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <dialog id="view" aria-label="Scrap">
+    <div class="view">
+      <div class="stage" id="stage"></div>
+      <div class="side">
+        <label id="titleRow">Title <input class="field" id="vTitle" type="text" /></label>
+        <label><span id="noteLabel">Why I kept it</span> <textarea class="field" id="vNote" rows="4"></textarea></label>
+        <label>Day I saw it <input class="field" id="vDate" type="date" /></label>
+        <a class="btn" id="vOpen" target="_blank" rel="noopener noreferrer">Open original</a>
+        <button class="btn" type="button" id="vPicture">Add a picture</button>
+        <input type="file" id="vPictureFile" accept="image/*" hidden />
+        <div class="row push">
+          <button class="btn" type="button" id="vPrev">Newer</button>
+          <button class="btn" type="button" id="vNext">Older</button>
+        </div>
+        <div class="row">
+          <button class="btn" type="button" id="vDelete">Delete</button>
+          <button class="btn main" type="button" id="vClose" autofocus>Close</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="compare" aria-labelledby="compareTitle" aria-describedby="compareText">
+    <div class="setup">
+      <h2 id="compareTitle" tabindex="-1"></h2>
+      <p id="compareText"></p>
+      <div class="versions" id="versions"></div>
+      <div class="row" id="compareRow"></div>
+    </div>
+  </dialog>
+
+  <dialog id="revisit" aria-labelledby="revisitTitle">
+    <div class="setup">
+      <h2 id="revisitTitle" tabindex="-1">Revisit a scrap</h2>
+      <div class="setup" id="revisitBody" style="padding: 0" aria-live="polite"></div>
+      <div class="row">
+        <button class="btn main" type="button" id="revisitOpen">Open this scrap</button>
+        <button class="btn" type="button" id="revisitNext">Pick another</button>
+        <button class="btn plain" type="button" id="revisitClose">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="setup" aria-labelledby="setupTitle">
+    <div class="setup">
+      <h2 id="setupTitle" tabindex="-1">Set up sync</h2>
+
+      <form id="setupForm" novalidate>
+        <section data-step="1">
+          <h3 tabindex="-1">Step 1 of 4: Make a private place for your scraps</h3>
+          <p>Right now your scraps are only in this browser. Sync keeps a private copy on GitHub, a free website for storing files, so your phone and laptop can show the same scraps.</p>
+          <ol>
+            <li><a href="https://github.com/new?name=scraps-skydive&visibility=private" target="_blank" rel="noopener">Open GitHub's new repository page</a>. Sign in, or make a free account. A repository is an online folder.</li>
+            <li>Check that the name is <b>scraps-skydive</b> and that <b>Private</b> is chosen.</li>
+            <li>Press <b>Create repository</b>, then come back here.</li>
+          </ol>
+          <p class="note">This trial version needs its own repository. It won't open the one your original scrapbook uses. Already made one on another device? Go to the next step.</p>
+        </section>
+        <section data-step="2" hidden>
+          <h3 tabindex="-1">Step 2 of 4: Say where it is</h3>
+          <p>Copy the web address of your new repository's page and paste it here.</p>
+          <label>Repository address or name <input class="field" id="repo" type="text" placeholder="username/scraps-skydive" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="syncProblem" /></label>
+        </section>
+        <section data-step="3" hidden>
+          <h3 tabindex="-1">Step 3 of 4: Make a key</h3>
+          <p>The key lets this page open that one repository and nothing else. GitHub calls it an access token.</p>
+          <ol>
+            <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Open GitHub's new token page</a>. Give the key any name and choose when it expires.</li>
+            <li>Under <b>Repository access</b>, choose <b>Only select repositories</b>, then pick <b id="repoName"></b>.</li>
+            <li>Under <b>Permissions</b>, add <b>Contents</b> and set it to <b>Read and write</b>.</li>
+            <li>Press <b>Generate token</b> and copy it. GitHub only shows it once.</li>
+          </ol>
+        </section>
+        <section data-step="4" hidden>
+          <h3 tabindex="-1">Step 4 of 4: Paste the key</h3>
+          <label>Access token <input class="field" id="token" type="password" autocomplete="off" aria-describedby="syncProblem" /></label>
+          <p class="note">The key stays in this browser and is only sent to GitHub. Don't connect on a shared computer. To add another device, open this page there and follow the same steps with the same repository.</p>
+        </section>
+      </form>
+
+      <section id="synced" hidden>
+        <p>Connected to <b id="syncedRepo"></b></p>
+        <p id="syncedText"></p>
+      </section>
+      <p class="problem" id="syncProblem" role="alert" hidden></p>
+      <div class="row" id="stepRow">
+        <button class="btn" type="button" id="stepBack">Back</button>
+        <button class="btn main" type="submit" form="setupForm" id="connect">Next</button>
+      </div>
+      <div class="row" id="syncedRow" hidden>
+        <button class="btn main" type="button" id="syncNow">Sync now</button>
+        <button class="btn" type="button" id="changeKey">Use a new key</button>
+        <button class="btn" type="button" id="disconnect">Disconnect this device</button>
+      </div>
+      <hr />
+      <details>
+        <summary>Save while you scroll</summary>
+        <p><b>iPhone:</b> connect sync first. Then open this page on your phone and <a href="scrap-it.shortcut" download>get the Scrap it shortcut</a>. Give it this version's repository and key. After that, tap Share in any app, then Scrap it. If you already have the shortcut, that copy keeps sending to your original scrapbook, so add this one as a second copy.</p>
+        <p><b>Laptop:</b> drag this to your bookmarks bar, then click it on any page you like: <a id="bookmarklet" href="#">Scrap it</a></p>
+      </details>
+      <details>
+        <summary>Backup file</summary>
+        <div class="row">
+          <button class="btn" type="button" id="exportBtn">Download backup</button>
+          <button class="btn" type="button" id="importBtn">Load backup</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden />
+        </div>
+      </details>
+      <div class="row"><button class="btn plain" type="button" id="setupClose">Close</button></div>
+    </div>
+  </dialog>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    };
+
+    /* ---------- Storage on this device ---------- */
+
+    const scraps = new Map();      // id -> scrap
+    const graves = new Map();    // id -> { id, done } for deleted scraps, so sync can delete them elsewhere
+    const imageUrls = new Map(); // id -> object URL
+    let db;
+
+    const openDb = () => new Promise((ok, no) => {
+      const r = indexedDB.open('aimee-scraps-skydive', 1);
+      r.onupgradeneeded = () => {
+        for (const s of ['scraps', 'images', 'graves']) r.result.createObjectStore(s, { keyPath: 'id' });
+      };
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => no(r.error);
+    });
+    const store = (name, mode, fn) => new Promise((ok, no) => {
+      const tx = db.transaction(name, mode);
+      const r = fn(tx.objectStore(name));
+      tx.oncomplete = () => ok(r && r.result);
+      tx.onerror = tx.onabort = () => no(tx.error);
+    });
+    const put = (name, v) => store(name, 'readwrite', (s) => s.put(v));
+    const drop = (name, id) => store(name, 'readwrite', (s) => s.delete(id));
+    const get = (name, id) => store(name, 'readonly', (s) => s.get(id));
+    const all = (name) => store(name, 'readonly', (s) => s.getAll());
+
+    // Reloading while something is being saved could bring back the old copy, so loadAll waits for saves to finish
+    let saves = 0, saving = 0;
+    async function whileSaving(fn) { saves++; saving++; try { await fn(); } finally { saving--; saves++; } }
+
+    async function loadAll() {
+      let p, g, before;
+      do {
+        before = saves;
+        [p, g] = [await all('scraps'), await all('graves')];
+      } while (saving || before !== saves);
+      if (syncing) return; // sync is working with the copies already here
+      scraps.clear(); p.forEach((x) => scraps.set(x.id, x));
+      graves.clear(); g.forEach((x) => graves.set(x.id, x));
+    }
+
+    // Save a change made by Aimee (as opposed to one arriving from sync)
+    async function saveScrap(scrap) {
+      scrap.updated = Date.now();
+      scrap.dirty = true;
+      scraps.set(scrap.id, scrap);
+      graves.delete(scrap.id);
+      await whileSaving(async () => { await drop('graves', scrap.id); await put('scraps', scrap); });
+      paintSync();
+      syncSoon();
+    }
+
+    // The details that can be edited by hand
+    const FIELDS = ['title', 'note', 'date'];
+    const pick = (p) => ({ title: p.title || '', note: p.note || '', date: p.date });
+
+    // Saves what was typed. "was" is what the form showed when it opened. If the same detail has been changed
+    // somewhere else since then, both versions are kept for Aimee to compare.
+    async function applyEdit(id, was, want) {
+      const edited = FIELDS.filter((k) => want[k] !== was[k]);
+      if (!edited.length) return false;
+      const stored = await get('scraps', id); // another window may have saved a newer copy
+      let p = scraps.get(id);
+      if (!p) return false;
+      if (stored && stored.updated > p.updated) scraps.set(id, p = stored);
+      const clash = !p.conflict && edited.some((k) => p[k] !== was[k] && p[k] !== want[k] && !(k === 'title' && p.title === p.autoTitle));
+      if (clash) {
+        p.conflict = { type: 'edit', theirs: clean(p), sha: p.sha || null, local: !!p.dirty };
+        toast('This scrap was also edited somewhere else. Both versions are kept.');
+      }
+      for (const k of edited) p[k] = want[k];
+      await saveScrap(p);
+      return true;
+    }
+
+    /* ---------- Dates ---------- */
+
+    const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const today = () => ymd(new Date());
+    const fromYmd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+    const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && ymd(fromYmd(s)) === s;
+    const dayName = (s) => {
+      if (s === today()) return 'Today';
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      if (s === ymd(y)) return 'Yesterday';
+      const d = fromYmd(s);
+      const opts = { weekday: 'short', month: 'short', day: 'numeric' };
+      if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+      return d.toLocaleDateString('en-US', opts);
+    };
+
+    // The day a photo or screenshot was taken: from inside the file, then its name, then its file date
+    async function photoDay(file) {
+      const ok = (s) => isDay(s) && s >= '2000-01-01' && s <= today() ? s : null;
+      const head = new TextDecoder('latin1').decode(await file.slice(0, 262144).arrayBuffer());
+      const exif = head.match(/((?:19|20)\d\d):(\d\d):(\d\d) \d\d:\d\d:\d\d/);
+      const named = file.name.match(/(20\d\d)-?([01]\d)-?([0-3]\d)/);
+      return (exif && ok(exif.slice(1, 4).join('-'))) || (named && ok(named.slice(1, 4).join('-'))) ||
+        ok(ymd(new Date(file.lastModified))) || today();
+    }
+
+    /* ---------- Adding scraps ---------- */
+
+    const newId = () => Date.now().toString(36) + '-' + Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => (b % 36).toString(36)).join('');
+    const asUrl = (s) => {
+      s = (s || '').trim();
+      if (/\s/.test(s)) return null;
+      if (/^www\./i.test(s)) s = 'https://' + s;
+      try { const u = new URL(s); return /^https?:$/.test(u.protocol) ? u : null; } catch { return null; }
+    };
+    function youtube(u) {
+      const host = u.hostname.replace(/^(www|m|music)\./, '');
+      let id = null, short = false;
+      if (host === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+      else if (host === 'youtube.com') {
+        const m = u.pathname.match(/^\/(shorts|embed|live)\/([^/]+)/);
+        if (m) { id = m[2]; short = m[1] === 'shorts'; } else id = u.searchParams.get('v');
+      }
+      return /^[\w-]{11}$/.test(id || '') ? { id, short } : null;
+    }
+
+    async function addScrap(fields, image, auto) {
+      const now = Date.now();
+      const scrap = { id: newId(), kind: 'note', url: '', title: '', note: '', by: '', date: today(), created: now, ...fields };
+      if (image) await setPicture(scrap, image, auto);
+      await saveScrap(scrap);
+      return scrap;
+    }
+
+    // Shrinks big photos and re-saves them, which also strips hidden details such as GPS location
+    async function readImage(blob) {
+      const url = URL.createObjectURL(blob);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        if (blob.type === 'image/gif' && blob.size < 8e6) {
+          return { buf: await blob.arrayBuffer(), type: 'image/gif', w: img.naturalWidth, h: img.naturalHeight };
+        }
+        const scale = Math.min(1, 1600 / img.naturalWidth, 3200 / img.naturalHeight);
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const x = c.getContext('2d');
+        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(img, 0, 0, c.width, c.height);
+        const out = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88));
+        return { buf: await out.arrayBuffer(), type: 'image/jpeg', w: c.width, h: c.height };
+      } finally { URL.revokeObjectURL(url); }
+    }
+
+    async function addImages(files, pasted) {
+      const added = [];
+      let failed = 0;
+      for (const f of files) {
+        try {
+          const date = pasted ? today() : await photoDay(f);
+          added.push(await addScrap({ kind: 'image', date }, await readImage(f)));
+        } catch (e) { console.error(e); failed++; }
+      }
+      if (failed) toast(failed === 1 ? "One image couldn't be added." : `${failed} images couldn't be added.`);
+      afterAdding(added);
+    }
+
+    // Turns a link or some words into the right kind of scrap
+    function fieldsFor(text) {
+      const u = asUrl(text);
+      if (!u) return { kind: 'note', note: text };
+      const yt = youtube(u);
+      return yt ? { kind: 'video', url: u.href, yt: yt.id, short: yt.short } : { kind: 'link', url: u.href };
+    }
+    async function addText(text) {
+      text = text.trim();
+      if (!text) return;
+      const scrap = await addScrap(fieldsFor(text));
+      afterAdding([scrap]);
+      lookUp(scrap.id);
+    }
+
+    // YouTube and TikTok share a post's title (and TikTok its cover picture). Instagram and X don't.
+    async function lookUp(id) {
+      const first = scraps.get(id);
+      const tiktok = first.kind === 'link' && /(^|\.)tiktok\.com$/.test(asUrl(first.url)?.hostname || '');
+      if (first.kind !== 'video' && !tiktok) return;
+      try {
+        const r = await fetch(tiktok ? 'https://www.tiktok.com/oembed?url=' + encodeURIComponent(first.url)
+          : 'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + first.yt));
+        if (!r.ok) return;
+        const d = await r.json();
+        let cover = null;
+        if (tiktok && d.thumbnail_url && !first.img) {
+          try { cover = await readImage(await (await fetch(d.thumbnail_url)).blob()); } catch { /* fine without */ }
+        }
+        const now = scraps.get(id);
+        if (!now) return;
+        if (!now.title) now.title = now.autoTitle = String(d.title || '');
+        now.by = String(d.author_name || '');
+        if (tiktok) now.tiktok = String(d.embed_product_id || '').match(/^\d+$/)?.[0] || String(d.html).match(/\/(?:v1|video)\/(\d+)/)?.[1] || '';
+        if (cover && !now.img) await setPicture(now, cover, true);
+        await saveScrap(now);
+        render();
+      } catch { /* The title can be typed in by hand */ }
+    }
+    // scrap.pic means this picture still has to reach GitHub. 'auto' means the page fetched it, not Aimee.
+    async function setPicture(scrap, image, auto) {
+      await put('images', { id: scrap.id, buf: image.buf, type: image.type });
+      Object.assign(scrap, { img: image.type === 'image/gif' ? 'gif' : 'jpg', w: image.w, h: image.h, pic: auto ? 'auto' : true });
+    }
+
+    // The address that shows a post inside this page, or null
+    function embedFor(p) {
+      const u = asUrl(p.url);
+      if (!u) return null;
+      const host = u.hostname.replace(/^(www|m|mobile)\./, '');
+      let m;
+      if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) {
+        const id = p.tiktok || u.pathname.match(/\/video\/(\d+)/)?.[1];
+        return id ? `https://www.tiktok.com/player/v1/${id}?rel=0` : null;
+      }
+      if (host === 'instagram.com' && (m = u.pathname.match(/\/(p|reel|tv)\/([\w-]+)/))) return `https://www.instagram.com/${m[1]}/${m[2]}/embed/`;
+      if ((host === 'x.com' || host === 'twitter.com') && (m = u.pathname.match(/\/status\/(\d+)/))) return `https://platform.twitter.com/embed/Tweet.html?id=${m[1]}`;
+      return null;
+    }
+
+    let justAdded = [], keptDay = '';
+    function afterAdding(list) {
+      if (!list.length) return;
+      commitKept();
+      $('search').value = '';
+      render();
+      window.scrollTo({ top: 0 });
+      navigator.storage?.persist?.();
+      justAdded = list.map((p) => ({ id: p.id, was: pick(p) }));
+      const days = new Set(list.map((p) => p.date));
+      $('keptText').textContent = list.length > 1 ? `${list.length} scraps stuck in` : 'Stuck in';
+      $('why').value = '';
+      $('why').hidden = list.length === 1 && list[0].kind === 'note';
+      $('when').value = keptDay = days.size === 1 ? [...days][0] : '';
+      $('when').max = today();
+      $('kept').hidden = false;
+    }
+    // Saves whatever is in the strip, then hides it
+    async function commitKept() {
+      if ($('kept').hidden) return;
+      const note = $('why').hidden ? '' : $('why').value.trim();
+      const day = $('when').value !== keptDay && isDay($('when').value) ? $('when').value : '';
+      const list = justAdded;
+      justAdded = [];
+      $('kept').hidden = true;
+      let changed = false;
+      for (const { id, was } of list) {
+        if (await applyEdit(id, was, { ...was, note: note || was.note, date: day || was.date })) changed = true;
+      }
+      if (changed) render();
+    }
+    $('kept').addEventListener('submit', (e) => { e.preventDefault(); commitKept(); });
+
+    $('add').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = $('addText').value;
+      $('addText').value = '';
+      addText(t);
+    });
+    $('photosBtn').addEventListener('click', () => $('files').click());
+    $('files').addEventListener('change', async (e) => {
+      const files = [...e.target.files];
+      e.target.value = '';
+      await addImages(files);
+    });
+    $('pasteBtn').addEventListener('click', async () => {
+      try {
+        for (const item of await navigator.clipboard.read()) {
+          const type = item.types.find((t) => t.startsWith('image/'));
+          if (type) return await addImages([await item.getType(type)], true);
+          const plain = item.types.find((t) => t === 'text/plain') || item.types.find((t) => t === 'text/uri-list');
+          if (plain) return await addText(await (await item.getType(plain)).text());
+        }
+        toast('Nothing to paste yet. Copy a screenshot or link first.');
+      } catch { toast("The browser didn't allow pasting. Try Add photos instead."); }
+    });
+    document.addEventListener('paste', (e) => {
+      if (doorClosed() || document.querySelector('dialog[open]')) return;
+      const files = [...e.clipboardData.files].filter((f) => f.type.startsWith('image/'));
+      if (files.length) { e.preventDefault(); return addImages(files, true); }
+      const text = e.clipboardData.getData('text/plain');
+      const inField = e.target.closest?.('input, textarea');
+      if (inField && !(inField.id === 'addText' && !inField.value && asUrl(text))) return;
+      if (text.trim()) { e.preventDefault(); addText(text); }
+    });
+    document.addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('dropping'); });
+    document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('dropping'); });
+    document.addEventListener('drop', (e) => {
+      e.preventDefault();
+      document.body.classList.remove('dropping');
+      if (doorClosed()) return;
+      const files = [...e.dataTransfer.files];
+      const backup = files.find((f) => f.name.endsWith('.json'));
+      if (backup) return importBackup(backup);
+      const images = files.filter((f) => f.type.startsWith('image/'));
+      if (images.length) return addImages(images);
+      addText(e.dataTransfer.getData('text/uri-list').split('\n')[0] || e.dataTransfer.getData('text/plain'));
+    });
+
+    /* ---------- Mosaic ----------
+       Scraps are taken newest first in small groups. Each group is a set of nested rows and
+       columns, sized so it fills the full width exactly without cropping the pictures. Many
+       random arrangements are tried and the best balanced one is used. */
+
+    const GAP = 2, CAP = 42, EDGE = 7; // space between scraps, caption height, white photo border
+    const seeded = (s) => { let a = 2166136261; for (const c of s) a = Math.imul(a ^ c.charCodeAt(0), 16777619); return () => {
+      a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+
+    // Every node's width is m * height + c, which keeps the sums exact even with gaps and captions
+    function leaf(item, rnd) {
+      const a = item.ratio || Math.exp(Math.log(item.lo) + rnd() * Math.log(item.hi / item.lo));
+      const edge = item.ratio ? 2 * EDGE : 0;
+      return { item, m: a, c: edge - a * (edge + (item.cap || 0)) };
+    }
+    function arrange(items, row, rnd) {
+      if (items.length === 1) return leaf(items[0], rnd);
+      const groups = Math.min(items.length, rnd() < 0.6 ? 2 : 3);
+      const cuts = new Set();
+      while (cuts.size < groups - 1) cuts.add(1 + Math.floor(rnd() * (items.length - 1)));
+      const at = [0, ...[...cuts].sort((x, y) => x - y), items.length];
+      const kids = at.slice(1).map((end, i) => arrange(items.slice(at[i], end), !row, rnd));
+      const gaps = GAP * (kids.length - 1);
+      if (row) return { kids, row, m: kids.reduce((s, k) => s + k.m, 0), c: kids.reduce((s, k) => s + k.c, 0) + gaps };
+      const m = 1 / kids.reduce((s, k) => s + 1 / k.m, 0);
+      return { kids, row, m, c: m * (kids.reduce((s, k) => s + k.c / k.m, 0) - gaps) };
+    }
+    function place(node, x, y, w, h, out) {
+      if (node.item) return void out.push({ item: node.item, x, y, w, h });
+      for (const k of node.kids) {
+        const kw = node.row ? k.m * h + k.c : w;
+        const kh = node.row ? h : (w - k.c) / k.m;
+        place(k, x, y, kw, kh, out);
+        if (node.row) x += kw + GAP; else y += kh + GAP;
+      }
+    }
+    function bestGroup(items, W, unit) {
+      const rnd = seeded(items.map((i) => i.key).join() + Math.round(W));
+      let best = null;
+      for (let i = 0; i < 320; i++) {
+        const tree = arrange(items, rnd() < 0.6, rnd);
+        const H = (W - tree.c) / tree.m;
+        if (!(H > 0)) continue;
+        const boxes = [];
+        place(tree, 0, 0, W, H, boxes);
+        let score = 0;
+        for (const b of boxes) {
+          if (!(b.w > 0 && b.h > 0)) { score = Infinity; break; }
+          const size = b.w * b.h / Math.max(unit * b.item.weight, b.item.minW * b.item.minH * 1.3);
+          score += Math.log(size) ** 2;
+          if (b.item.filler && size > 1.6) score += 3 * (size - 1.6); // words shouldn't sit on lots of empty paper
+          if (b.w < b.item.minW) score += 12 + (b.item.minW - b.w) / 3;
+          if (b.h < b.item.minH) score += 12 + (b.item.minH - b.h) / 3;
+        }
+        score /= boxes.length;
+        if (H > innerHeight * 1.2) score += H / innerHeight - 1.2;
+        if (score < Infinity && (!best || score < best.score)) best = { score, boxes, H };
+      }
+      return best;
+    }
+    function mosaic(items, W, end) {
+      const across = Math.max(2, Math.round(W / 270));
+      const weight = items.reduce((s, i) => s + i.weight, 0) + end.weight;
+      // With only a few scraps, make them bigger so they fill the screen
+      const unit = Math.min(Math.max((W / across) ** 2, W * innerHeight * 0.72 / weight), W < 600 ? 300 ** 2 : 440 ** 2);
+      const most = Math.min(9, across + 3);
+      const out = [];
+      let y = 0, i = 0;
+      while (i < items.length) {
+        const left = items.length - i;
+        let pick = null;
+        for (let n = 2; n <= Math.min(most, left); n++) {
+          // Don't leave just one or two scraps over for the last group, which would look lopsided
+          if (n < left && left - n < 3) continue;
+          const last = n === left;
+          const g = bestGroup(last ? [...items.slice(i, i + n), end] : items.slice(i, i + n), W, unit);
+          if (g && (!pick || g.score < pick.g.score)) pick = { g, n };
+        }
+        if (!pick) pick = { g: bestGroup([...items.slice(i), end], W, unit), n: left };
+        if (!pick.g) break;
+        for (const b of pick.g.boxes) out.push({ ...b, y: b.y + y });
+        y += pick.g.H + GAP;
+        i += pick.n;
+      }
+      return { boxes: out, height: Math.max(0, y - GAP) };
+    }
+
+    /* ---------- Drawing the board ---------- */
+
+    let shown = []; // ids on screen, newest first
+
+    const domain = (url) => asUrl(url)?.hostname.replace(/^www\./, '') || '';
+    function linkWords(p) {
+      if (p.title) return p.title;
+      if (p.note) return p.note;
+      const u = asUrl(p.url);
+      if (!u) return 'Link';
+      const path = decodeURIComponentSafe(u.pathname).split('/').filter(Boolean).pop();
+      return path && /[a-z]{3}/i.test(path) ? path.replace(/\.\w{2,5}$/, '').replace(/[-_]+/g, ' ') : domain(p.url);
+    }
+    const decodeURIComponentSafe = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
+    const caption = (p) => p.note || (p.kind === 'note' ? '' : p.title);
+
+    function visibleScraps() {
+      const q = $('search').value.trim().toLowerCase();
+      return [...scraps.values()]
+        .filter((p) => (!q || [p.title, p.note, p.url, p.by].join(' ').toLowerCase().includes(q)))
+        .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.created - a.created));
+    }
+    function toItem(p) {
+      const base = { key: p.id, scrap: p, type: p.kind, minW: 120, minH: 90 };
+      if (p.img) return { ...base, type: 'image', ratio: Math.min(2.8, Math.max(0.45, p.w / p.h)), weight: 1.25, cap: caption(p) ? CAP : 0 };
+      if (p.kind === 'video') return { ...base, ratio: p.short ? 9 / 16 : 16 / 9, weight: 1.15, cap: caption(p) ? CAP : 0, minW: 150 };
+      const words = p.kind === 'link' ? linkWords(p) : p.note;
+      return { ...base, lo: 0.75, hi: 2.4, weight: Math.min(1.4, 0.24 + words.length / 220), minW: 130, minH: 96, filler: true };
+    }
+    // Biggest handwriting that fits: tries sizes from large to small, wrapping word by word
+    function fitText(words, w, h) {
+      const list = words.split(/\s+/).map((x) => x.length);
+      for (let size = 64; size > 19; size -= 2) {
+        const room = Math.floor(w / (size * 0.44));
+        if (Math.max(...list) > room) continue;
+        let lines = 1, used = 0;
+        for (const n of list) {
+          if (used && used + 1 + n > room) { lines++; used = n; } else used += (used ? 1 : 0) + n;
+        }
+        if (lines * Math.round(size * 1.02) <= h) return size;
+      }
+      return 19;
+    }
+
+    const lazy = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { lazy.unobserve(e.target); fillImage(e.target, e.target.dataset.scrap); }
+    }, { rootMargin: '800px' });
+    async function imageUrl(id) {
+      if (imageUrls.has(id)) return imageUrls.get(id);
+      const rec = await get('images', id);
+      if (!rec) return null;
+      if (!imageUrls.has(id)) imageUrls.set(id, URL.createObjectURL(new Blob([rec.buf], { type: rec.type })));
+      return imageUrls.get(id);
+    }
+    async function fillImage(img, id) { const u = await imageUrl(id); if (u) img.src = u; }
+
+    // The same scrap always gets the same tilt, tape and paper
+    const chance = (key) => seeded(key + 'look');
+    function torn(w, h, rnd) {
+      const pts = [];
+      const edge = (n, f) => { for (let i = 0; i <= n; i++) pts.push(f(i / n, rnd() * 4).map((v) => v.toFixed(1) + 'px').join(' ')); };
+      const across = Math.max(6, Math.round(w / 11));
+      edge(across, (t, d) => [t * w, d]);
+      edge(across, (t, d) => [w - t * w, h - d]);
+      return `polygon(${pts.join()})`;
+    }
+
+    function tileFor(b) {
+      const { item, w, h } = b;
+      const p = item.scrap;
+      const rnd = chance(item.key);
+      const isEnd = item.type === 'end';
+      const t = el(isEnd ? 'div' : 'button', 'tile');
+      const paper = el('span', 'paper');
+      t.append(paper);
+      // Bigger scraps tilt less, so corners never cover much of a neighbor
+      t.style.setProperty('--tilt', ((rnd() - 0.5) * Math.min(3, 700 / Math.max(w, h))).toFixed(2) + 'deg');
+      if (isEnd) {
+        t.classList.add('end');
+        paper.append(el('b', '', 'the end'), el('span', '', shown.length === 1 ? '1 scrap' : `${shown.length} scraps`));
+      } else if (item.ratio) {
+        t.classList.add('photo');
+        const pic = el('span', 'pic');
+        const img = el('img');
+        img.alt = '';
+        if (item.type === 'image') {
+          img.dataset.scrap = p.id;
+          if (imageUrls.has(p.id)) img.src = imageUrls.get(p.id); else lazy.observe(img);
+        } else {
+          img.loading = 'lazy';
+          img.style.objectPosition = 'center';
+          // Older videos have no large thumbnail; YouTube sends a tiny 120px placeholder instead
+          const small = () => { img.onload = img.onerror = null; img.src = `https://i.ytimg.com/vi/${p.yt}/hqdefault.jpg`; };
+          img.onload = () => { if (img.naturalWidth <= 120) small(); };
+          img.onerror = small;
+          img.src = `https://i.ytimg.com/vi/${p.yt}/maxresdefault.jpg`;
+        }
+        pic.append(img);
+        if (p.kind === 'video' || p.tiktok) {
+          const play = el('span', 'play');
+          play.innerHTML = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg>';
+          pic.append(play);
+        }
+        paper.append(pic);
+        if (item.cap) { const c = el('span', 'cap'); c.append(el('span', '', caption(p))); paper.append(c); }
+        t.setAttribute('aria-label', (p.kind === 'video' ? 'Video: ' : p.kind === 'link' ? 'Post: ' : 'Image: ') + (p.title || p.note || 'untitled') + ', ' + dayName(p.date));
+        t.onclick = () => openScrap(p.id);
+      } else {
+        const words = p.kind === 'link' ? linkWords(p) : p.note;
+        t.classList.add('words', 'tone-' + Math.floor(rnd() * 3));
+        const foot = p.kind === 'link' ? 24 : 0;
+        const size = fitText(words, w - 32, h - 32 - foot);
+        const line = Math.round(size * 1.02);
+        paper.style.setProperty('--line', line + 'px');
+        paper.style.clipPath = torn(w, h, rnd);
+        const big = el('span', 'big clamp', words);
+        big.style.fontSize = size + 'px';
+        big.style.lineHeight = line + 'px';
+        big.style.webkitLineClamp = Math.max(1, Math.floor((h - 32 - foot) / line));
+        paper.append(big);
+        if (foot) paper.append(el('span', 'small', domain(p.url)));
+        t.onclick = () => openScrap(p.id);
+      }
+      if (!isEnd) {
+        t.dataset.id = p.id;
+        if (p.conflict) {
+          const flag = p.conflict.type === 'edit' ? '2 versions' : 'Keep or delete?';
+          t.append(el('span', 'flag', flag));
+          if (t.hasAttribute('aria-label')) t.setAttribute('aria-label', t.getAttribute('aria-label') + ', ' + flag);
+        }
+        // Every scrap has a strip of tape with its date written on it; some get a plain corner piece too
+        const d = fromYmd(p.date);
+        const year = d.getFullYear() === new Date().getFullYear() ? '' : ` '${String(d.getFullYear()).slice(2)}`;
+        const wash = Math.floor(rnd() * 3);
+        const date = el('span', `tape top dated wash-${wash}`, d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + year);
+        date.style.left = Math.max(50, Math.min(w - 50, w * (0.3 + rnd() * 0.4))) + 'px';
+        date.style.setProperty('--lean', (rnd() * 7 - 3.5).toFixed(1) + 'deg');
+        t.append(date);
+        const corner = rnd();
+        if (w > 220 && corner < 0.4) t.append(el('span', `tape ${corner < 0.2 ? 'left' : 'right'} wash-${(wash + 1) % 3}`));
+      }
+      Object.assign(t.style, { left: b.x + 'px', top: b.y + 'px', width: w + 'px', height: h + 'px' });
+      return t;
+    }
+
+    // Visitors, and Aimee on a new device, see a closed cover. The scraps themselves are never on this site.
+    const OPENED = 'aimee-scrapbook-skydive-open';
+    const doorClosed = () => !config && !scraps.size && !localStorage.getItem(OPENED);
+    function door() {
+      const e = el('div', 'empty');
+      const row = el('div', 'row');
+      const key = el('button', 'btn main', 'Open with my key');
+      key.onclick = showSetup;
+      const here = el('button', 'btn', 'Start a new one on this device');
+      here.onclick = () => { localStorage.setItem(OPENED, '1'); render(); };
+      row.append(key, here);
+      e.append(el('span', 'tape top wash-1'), el('h1', '', 'this scrapbook is private'), el('p', '', "Aimee's scraps are kept somewhere else and only open with Aimee's key."), row);
+      return e;
+    }
+
+    function render() {
+      const board = $('board');
+      const focused = board.contains(document.activeElement) && document.activeElement.dataset.id;
+      draw(board);
+      if (focused) focusTile(focused); // redrawing shouldn't make keyboard users lose their place
+      paintSync();
+    }
+    const focusTile = (id) => $('board').querySelector(`[data-id="${id}"]`)?.focus({ preventScroll: true });
+    function draw(board) {
+      const list = visibleScraps();
+      shown = list.map((p) => p.id);
+      lazy.disconnect();
+      board.replaceChildren();
+      board.style.height = '';
+      const closed = doorClosed();
+      $('add').hidden = $('bar').hidden = closed;
+      $('revisitBtn').hidden = !scraps.size;
+      if (closed) { board.append(door()); return; }
+      $('bar').querySelector('.search').hidden = !scraps.size;
+      if (!list.length) {
+        const e = el('div', 'empty');
+        e.append(el('span', 'tape top wash-0'), el('h1', '', scraps.size ? 'no scraps match' : 'nothing stuck in yet'),
+          el('p', '', scraps.size ? 'Try a different search.' : 'Paste a screenshot, a link or a thought. It gets taped in here.'));
+        board.append(e);
+        return;
+      }
+      const items = list.map(toItem);
+      const end = { key: 'end', type: 'end', lo: 0.3, hi: 8, weight: 0.13, minW: 96, minH: 76, filler: true };
+      const { boxes, height } = mosaic(items, board.clientWidth, end);
+      board.style.height = height + 'px';
+      board.append(...boxes.map(tileFor));
+    }
+
+    let lastWidth = 0;
+    new ResizeObserver(() => {
+      const w = $('board').clientWidth;
+      if (db && w !== lastWidth) { lastWidth = w; requestAnimationFrame(render); }
+    }).observe($('board'));
+    $('search').addEventListener('input', render);
+
+    /* ---------- One scrap, up close ---------- */
+
+    let openId = null, opened = null; // opened: what the form showed at first
+    let heldBack = false; // a deletion from another device is waiting for this scrap to be closed
+    async function openScrap(id) {
+      await commitKept();
+      const p = scraps.get(id);
+      if (!p) return;
+      if (p.conflict) {
+        openId = opened = null;
+        if ($('view').open) $('view').close();
+        return showCompare(id);
+      }
+      openId = id;
+      opened = pick(p);
+      const stage = $('stage');
+      stage.className = 'stage' + (p.short ? ' short' : '');
+      stage.replaceChildren();
+      if (p.kind === 'video') {
+        const f = el('iframe');
+        f.src = `https://www.youtube-nocookie.com/embed/${p.yt}?rel=0`;
+        f.title = p.title || 'YouTube video';
+        f.allow = 'encrypted-media; picture-in-picture; fullscreen';
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        stage.append(f);
+      } else if (embedFor(p)) {
+        stage.classList.add('tall');
+        const f = el('iframe');
+        f.src = embedFor(p);
+        f.title = p.title || 'Post from ' + domain(p.url);
+        f.allow = 'encrypted-media; picture-in-picture; fullscreen';
+        stage.append(f);
+      } else if (p.img) {
+        const img = el('img');
+        img.alt = p.title || p.note || 'Saved image';
+        stage.append(img);
+        fillImage(img, id);
+      } else {
+        stage.append(el('div', 'text', p.kind === 'link' ? linkWords(p) + '\n' + domain(p.url) : p.note));
+      }
+      $('vPicture').hidden = p.kind !== 'link' || !!p.img;
+      $('titleRow').hidden = p.kind === 'note';
+      $('noteLabel').textContent = p.kind === 'note' ? 'Thought' : 'Why I kept it';
+      $('vTitle').value = p.title;
+      $('vNote').value = p.note;
+      $('vDate').value = p.date;
+      $('vDate').max = today();
+      const u = asUrl(p.url);
+      $('vOpen').hidden = !u;
+      if (u) $('vOpen').href = u.href;
+      const i = shown.indexOf(id);
+      $('vPrev').disabled = i <= 0;
+      $('vNext').disabled = i < 0 || i >= shown.length - 1;
+      if (!$('view').open) $('view').showModal();
+    }
+    async function commitView() {
+      const p = scraps.get(openId);
+      if (!p || !opened) return;
+      const note = $('vNote').value.trim(), date = $('vDate').value;
+      // Compare trimmed text, so stray spaces in an untouched field don't count as an edit
+      const same = (k, v) => (v === opened[k].trim() ? opened[k] : v);
+      await applyEdit(openId, opened, {
+        title: same('title', $('vTitle').value.trim()),
+        note: note || p.kind !== 'note' ? same('note', note) : opened.note,
+        date: isDay(date) ? date : opened.date,
+      });
+    }
+    async function step(by) {
+      const from = openId, next = shown[shown.indexOf(openId) + by];
+      if (!next) return;
+      await commitView();
+      if (openId === from) openScrap(next);
+    }
+    // For posts that don't share a picture: add a screenshot so it isn't just words on the board
+    $('vPicture').onclick = () => $('vPictureFile').click();
+    $('vPictureFile').addEventListener('change', async (e) => {
+      const id = openId, file = e.target.files[0];
+      e.target.value = '';
+      if (!id || !file) return;
+      let image;
+      try { image = await readImage(file); } catch { return toast("That image couldn't be added."); }
+      if (openId === id) await commitView();
+      const p = scraps.get(id);
+      if (!p || p.img) return;
+      await setPicture(p, image);
+      await saveScrap(p);
+      if (openId === id) openScrap(id); else render();
+    });
+    $('vPrev').onclick = () => step(-1);
+    $('vNext').onclick = () => step(1);
+    $('vClose').onclick = () => $('view').close();
+    $('view').addEventListener('close', async () => {
+      const id = openId, done = commitView();
+      openId = opened = null;
+      $('stage').replaceChildren();
+      await done;
+      render();
+      if (id && !document.querySelector('dialog[open]')) focusTile(id);
+      if (heldBack) { heldBack = false; syncSoon(); }
+    });
+    $('view').addEventListener('keydown', (e) => {
+      if (e.target.matches('input, textarea')) return;
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
+    });
+    for (const d of [$('view'), $('setup'), $('compare'), $('revisit')]) {
+      let downOutside = false; // so selecting text and letting go outside doesn't close it
+      d.addEventListener('pointerdown', (e) => { downOutside = e.target === d; });
+      d.addEventListener('click', (e) => { if (e.target === d && downOutside) d.close(); });
+    }
+
+    $('vDelete').onclick = async () => {
+      await commitView();
+      const p = scraps.get(openId);
+      openId = opened = null;
+      $('view').close();
+      if (p) removeScrap(p);
+    };
+    async function removeScrap(p) {
+      scraps.delete(p.id);
+      // Remember which version was deleted, so an edit made on another device isn't deleted along with it
+      const grave = { id: p.id, done: 0, sha: p.sha || null, pushedAt: p.pushedAt || 0, sent: p.sent?.updated || 0 };
+      graves.set(p.id, grave);
+      render();
+      await whileSaving(async () => { await put('graves', grave); await drop('scraps', p.id); });
+      syncSoon(9000);
+      toast('Scrap deleted.', 'Undo', async () => {
+        if (p.conflict && p.conflict.type !== 'edit') delete p.conflict; // Undo answers "keep or delete?"
+        if (graves.get(p.id)?.done) bringBack(p);
+        await saveScrap(p);
+        render();
+      });
+    }
+    // Its files are already gone from GitHub, so they need sending again
+    function bringBack(p) { Object.assign(p, { sha: null, pushedAt: Date.now(), dirty: true, pic: p.img ? 'again' : false }); }
+
+    /* ---------- Two versions of one scrap ----------
+       When a scrap was changed in two places, nothing is sent or replaced until Aimee chooses. Her version
+       stays in the scrap itself and the other one waits in scrap.conflict. */
+
+    let comparing = null; // { id, conflict } on screen
+    const longDay = (s) => fromYmd(s).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    const moment = (ms) => {
+      const d = new Date(ms), day = ymd(d);
+      return dayName(day).replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase()) + ' at ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    };
+    const conflicts = () => [...scraps.values()].filter((p) => p.conflict);
+
+    async function versionCard(name, v, other, picture, pictureDiffers) {
+      const card = el('section', 'version');
+      card.setAttribute('aria-label', name);
+      card.append(el('h3', '', name));
+      if (v.updated) card.append(el('p', 'note', 'Edited ' + moment(v.updated)));
+      const list = el('dl', 'setup');
+      list.style.padding = 0;
+      const row = (label, content, differs) => {
+        const d = el('div', differs ? 'differs' : ''), dd = el('dd');
+        dd.append(content);
+        d.append(el('dt', '', label + (differs ? ' (different)' : '')), dd);
+        list.append(d);
+      };
+      if (v.kind !== 'note') row('Title', v.title || 'None', other && v.title !== other.title);
+      row(v.kind === 'note' ? 'Thought' : 'Why I kept it', v.note || 'Nothing written', other && v.note !== other.note);
+      row('Day I saw it', longDay(v.date), other && v.date !== other.date);
+      const src = v.img && await imageUrl(picture);
+      if (src) { const img = el('img'); img.src = src; img.alt = v.title || v.note || 'Saved picture'; row('Picture', img, pictureDiffers); }
+      else if (pictureDiffers) row('Picture', 'None', true);
+      card.append(list);
+      return card;
+    }
+    async function showCompare(id) {
+      const p = scraps.get(id), c = p?.conflict;
+      if (!c) return;
+      comparing = { id, conflict: c };
+      const cards = [];
+      if (c.type === 'edit') {
+        const picDiffers = !!c.picture || !!p.img !== !!c.theirs.img;
+        cards.push(await versionCard('This device', p, c.theirs, id, picDiffers),
+          await versionCard(c.local ? 'Another window' : 'Your other device', c.theirs, p, c.picture ? id + '~theirs' : id, picDiffers));
+      } else cards.push(await versionCard(c.type === 'deletedThere' ? 'This device' : 'Your other device', p, null, id, false));
+      if (comparing?.conflict !== c) return;
+      $('compareTitle').textContent = c.type === 'edit' ? 'This scrap has two versions' : 'Keep this scrap or delete it?';
+      $('compareText').textContent =
+        c.type === 'edit' ? 'It was edited in two places before they could sync. Both versions are safe. If you keep only one, the other is removed. Not sure? Keep both.' :
+        c.type === 'deletedThere' ? 'You edited it here, but it was deleted on another device. Your edited version is still here.' :
+        'You deleted it here, but it was edited on another device. It was put back so that edit is not lost.';
+      $('versions').replaceChildren(...cards);
+      const options = c.type === 'edit'
+        ? [['Keep both as separate scraps', 'both'], ["Keep this device's version", 'mine'], [c.local ? "Keep the other window's version" : "Keep the other device's version", 'theirs']]
+        : [['Keep it', 'keep'], ['Delete it', 'delete']];
+      $('compareRow').replaceChildren(...options.map(([label, choice], i) => {
+        const b = el('button', 'btn' + (i ? '' : ' main'), label);
+        b.type = 'button';
+        b.onclick = () => settle(choice);
+        return b;
+      }));
+      const later = el('button', 'btn plain', 'Decide later');
+      later.type = 'button';
+      later.onclick = () => $('compare').close();
+      $('compareRow').append(later);
+      if (!$('compare').open) $('compare').showModal();
+      $('compareTitle').focus();
+    }
+    async function settle(choice) {
+      const { id, conflict: c } = comparing || {};
+      const p = scraps.get(id);
+      if (!p || !p.conflict) { $('compare').close(); return toast('This was already settled.'); }
+      if (p.conflict !== c) { showCompare(id); return toast('This scrap just changed again. Take another look.'); }
+      comparing = null;
+      for (const b of $('compareRow').children) b.disabled = true;
+      let message = 'Kept.';
+      if (choice === 'delete') { $('compare').close(); return removeScrap(p); }
+      if (choice === 'keep') {
+        delete p.conflict;
+        if (c.type === 'deletedThere') { p.pic = !!p.img; await saveScrap(p); } else await put('scraps', p);
+      } else {
+        const theirPicture = c.picture && await get('images', id + '~theirs');
+        if (choice === 'both') {
+          const copy = { ...clean(p), id: newId() };
+          const rec = p.img && await get('images', id);
+          if (rec) { await put('images', { ...rec, id: copy.id }); copy.pic = true; }
+          await saveScrap(copy);
+          message = 'Both versions are now separate scraps.';
+        }
+        const sha = c.local ? p.sha : c.sha;
+        if (choice === 'mine') {
+          Object.assign(p, { sha, base: pick(c.theirs), replacePic: c.picture ? c.imgSha : null });
+          delete p.conflict;
+          await saveScrap(p);
+          message = "Kept this device's version.";
+        } else {
+          const next = { ...c.theirs, sha, base: pick(c.theirs), pic: false, imgSha: p.imgSha };
+          if (theirPicture) { await put('images', { ...theirPicture, id }); next.imgSha = c.imgSha; }
+          else if (next.img) next.pic = p.pic;
+          else await drop('images', id);
+          forgetUrl(id);
+          await saveScrap(next);
+          if (choice === 'theirs') message = 'Kept the other version.';
+        }
+        await drop('images', id + '~theirs');
+        forgetUrl(id + '~theirs');
+      }
+      $('compare').close();
+      render();
+      const left = conflicts().length;
+      toast(message + (left ? ` ${left} more to compare.` : ''));
+    }
+    function forgetUrl(key) { if (imageUrls.has(key)) { URL.revokeObjectURL(imageUrls.get(key)); imageUrls.delete(key); } }
+    $('compare').addEventListener('close', () => {
+      const id = comparing?.id;
+      comparing = null;
+      if (id && document.activeElement === document.body) focusTile(id);
+    });
+    $('conflictBtn').onclick = () => { const p = conflicts()[0]; if (p) showCompare(p.id); };
+
+    /* ---------- Revisit a scrap ----------
+       Only when asked. One scrap at a time, picked at random from those with a reason written down. */
+
+    let revisiting = null;
+    const revisited = new Set(); // so "Pick another" doesn't repeat until all have come up
+    function ago(s) {
+      const days = Math.round((fromYmd(today()) - fromYmd(s)) / 864e5);
+      const n = (x, unit) => `${x} ${unit}${x === 1 ? '' : 's'} ago`;
+      return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 31 ? n(days, 'day') : days < 365 ? n(Math.min(11, Math.floor(days / 30.4)), 'month') : n(Math.floor(days / 365.25) || 1, 'year');
+    }
+    async function pickRevisit() {
+      const able = [...scraps.values()].filter((p) => p.note.trim() && !p.conflict);
+      let pool = able.filter((p) => !revisited.has(p.id));
+      if (!pool.length) { revisited.clear(); pool = able.filter((p) => able.length === 1 || p.id !== revisiting); }
+      const p = pool[Math.floor(Math.random() * pool.length)];
+      revisiting = p?.id || null;
+      const body = [];
+      if (p) {
+        revisited.add(p.id);
+        body.push(el('p', '', `You saw this on ${longDay(p.date)}${p.date > today() ? '' : ', ' + ago(p.date)}.`));
+        const src = p.img ? await imageUrl(p.id) : p.kind === 'video' ? `https://i.ytimg.com/vi/${p.yt}/hqdefault.jpg` : null;
+        if (revisiting !== p.id) return;
+        if (src) { const img = el('img'); img.src = src; img.alt = p.title || 'Saved picture'; body.push(img); }
+        if (p.kind !== 'note' && (p.title || p.url)) body.push(el('p', '', p.title || linkWordsFor(p)));
+        body.push(el('p', 'note', p.kind === 'note' ? 'What you wrote' : 'Why you kept it'), el('p', 'reason', p.note));
+      } else body.push(el('p', '', 'This shows you a scrap with the day you saw it and why you kept it. None of your scraps say why yet. Open one and fill in "Why I kept it", then try again.'));
+      $('revisitBody').replaceChildren(...body);
+      $('revisitOpen').hidden = !p;
+      $('revisitNext').hidden = able.length < 2;
+    }
+    const linkWordsFor = (p) => linkWords({ ...p, note: '' });
+    $('revisitBtn').onclick = async () => {
+      await commitKept();
+      await pickRevisit();
+      if (!$('revisit').open) $('revisit').showModal();
+      $('revisitTitle').focus();
+    };
+    $('revisitNext').onclick = pickRevisit;
+    $('revisitOpen').onclick = () => { const id = revisiting; $('revisit').close(); openScrap(id); };
+    $('revisitClose').onclick = () => $('revisit').close();
+
+    let toastTimer;
+    function toast(text, action, fn) {
+      const t = $('toast');
+      t.replaceChildren(el('span', '', text));
+      if (action) { const b = el('button', '', action); b.onclick = () => { t.hidden = true; fn(); }; t.append(b); }
+      t.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.hidden = true; }, action ? 8000 : 5000);
+    }
+
+    /* ---------- Sync with a private GitHub repository ----------
+       Each scrap is its own small file, scraps/<id>.json, with its picture in images/.
+       Extra details kept only in this browser: sha (the GitHub version last seen), base (what the scrap said
+       then), dirty (has changes to send) and conflict (another version waiting for a choice). */
+
+    const CONFIG = 'aimee-scraps-skydive-sync';
+    const RECENT = 120000; // GitHub can briefly report old information after a change, so trust our own for 2 minutes
+    let config = null;
+    try { config = JSON.parse(localStorage.getItem(CONFIG)); } catch {}
+    const LAST = CONFIG + '-done'; // when the last complete sync finished
+    const MARKER = 'skydive-preview.txt'; // shows that a repository belongs to this trial version
+    let syncing = false, syncAgain = false, syncTimer, syncFailed = false;
+
+    class SyncError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
+    async function gh(path, { method = 'GET', body, raw, allow = [] } = {}, cfg = config) {
+      const r = await fetch(`https://api.github.com/repos/${cfg.repo}${path}`, {
+        method, cache: 'no-store', body: body && JSON.stringify(body),
+        headers: { Authorization: `Bearer ${cfg.token}`, Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+      });
+      if (allow.includes(r.status)) return { status: r.status };
+      if (!r.ok) {
+        throw new SyncError(
+          r.status === 401 ? 'GitHub says the access token is wrong or has expired.' :
+          r.status === 404 ? "GitHub can't find that repository with this token. Check the name and that the token includes it." :
+          r.status === 403 || r.status === 429 ? 'GitHub refused. The token needs Contents set to Read and write, or you may need to wait a few minutes.' :
+          `GitHub returned an error (${r.status}).`, r.status);
+      }
+      return raw ? r.arrayBuffer() : r.json();
+    }
+    const toBase64 = (data) => new Promise((ok, no) => {
+      const r = new FileReader();
+      r.onload = () => ok(r.result.split(',')[1] || '');
+      r.onerror = () => no(r.error);
+      r.readAsDataURL(new Blob([data]));
+    });
+
+    const ID = /^[a-z0-9]+-[a-z0-9]+$/;
+    // Only the fields that belong in a saved file, checked, whether going out or coming in
+    function clean(p) {
+      if (!p || !ID.test(p.id) || !['image', 'video', 'link', 'note'].includes(p.kind)) return null;
+      const s = (v) => (typeof v === 'string' ? v : '');
+      const out = {
+        id: p.id, kind: p.kind, url: asUrl(s(p.url))?.href || '', title: s(p.title), note: s(p.note), by: s(p.by),
+        date: isDay(p.date) ? p.date : today(), created: Number(p.created) || Date.now(), updated: Number(p.updated) || 0,
+      };
+      if (p.kind === 'video') {
+        if (!/^[\w-]{11}$/.test(p.yt)) return null;
+        out.yt = p.yt; out.short = !!p.short;
+      }
+      if (/^\d+$/.test(p.tiktok || '')) out.tiktok = String(p.tiktok);
+      if (p.kind === 'image' || (p.kind === 'link' && p.img)) {
+        if (!(p.w > 0 && p.h > 0)) return null;
+        out.w = Number(p.w); out.h = Number(p.h); out.img = p.img === 'gif' ? 'gif' : 'jpg';
+      }
+      return out;
+    }
+
+    // The name GitHub gives a file's exact contents, used to tell whether two pictures are the same
+    async function gitSha(buf) {
+      const bytes = await new Blob([`blob ${buf.byteLength}\0`, buf]).arrayBuffer();
+      return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1', bytes)), (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Lists what is in the repository, after checking it is private and belongs to this version
+    async function openRepo(cfg) {
+      const repo = await gh('', {}, cfg);
+      if (!repo.private) throw new SyncError('That repository is public, so anyone could see your scraps. Make it private, then try again.');
+      const tree = await gh(`/git/trees/${encodeURIComponent(repo.default_branch)}?recursive=1`, { allow: [409] }, cfg);
+      const remote = new Map(), images = new Map(), inbox = new Map();
+      let marked = false;
+      for (const f of tree.tree || []) {
+        if (f.path === MARKER) marked = true;
+        const m = f.path.match(/^(scraps|images)\/([a-z0-9]+-[a-z0-9]+)\.(json|jpg|gif)$/);
+        if (m) (m[1] === 'scraps' ? remote : images).set(m[2], { sha: f.sha, path: f.path });
+        const n = f.path.match(/^inbox\/(\d{14})\.(txt|jpg)$/);
+        if (n) inbox.set(n[1], { ...inbox.get(n[1]), [n[2]]: { sha: f.sha, path: f.path } });
+      }
+      if (!marked) {
+        if (remote.size || images.size || inbox.size || tree.truncated) throw new SyncError('That repository already holds scraps from another scrapbook, so nothing was opened or changed. Make a new, empty repository for this version.');
+        await gh(`/contents/${MARKER}`, { method: 'PUT', allow: [422], body: { message: 'Set up the scrapbook', content: await toBase64('This repository belongs to the trial version of the scrapbook (doomscroll-mosaic-skydive).\n') } }, cfg);
+      }
+      return { remote, images, inbox, isEmpty: !marked, truncated: tree.truncated };
+    }
+
+    // A scrap was changed here and on GitHub. Different details are combined. If the same detail was changed
+    // in both places, both versions are kept. Returns true if edits from both were combined.
+    async function reconcile(id, theirs, sha, file, api) {
+      let p = scraps.get(id), otherPicture = null;
+      if (p.pic && p.img && theirs.img && file) {
+        const rec = await get('images', id);
+        if (rec && await gitSha(rec.buf) !== file.sha) {
+          otherPicture = file;
+          if (p.pic !== 'auto') {
+            await put('images', { id: id + '~theirs', buf: await api(`/git/blobs/${file.sha}`, { raw: true }), type: typeOf(file) });
+            forgetUrl(id + '~theirs');
+          }
+        }
+      }
+      p = scraps.get(id);
+      if (!p) return false;
+      const before = pick(p);
+      const base = p.sent?.updated === theirs.updated ? p.sent : p.base;
+      const picture = !!otherPicture && p.pic !== 'auto';
+      p.by = p.by || theirs.by;
+      if (theirs.tiktok) p.tiktok = p.tiktok || theirs.tiktok;
+      if (theirs.img && (!p.img || (otherPicture && !picture))) Object.assign(p, { img: theirs.img, w: theirs.w, h: theirs.h, pic: false, imgSha: null });
+      else if (p.pic && theirs.img && file && !otherPicture) Object.assign(p, { pic: false, imgSha: file.sha });
+      delete p.conflict;
+      const clash = FIELDS.some((k) => p[k] !== theirs[k] && (!base || (p[k] !== base[k] && theirs[k] !== base[k])));
+      if (clash || (picture && p.replacePic !== file.sha)) {
+        p.conflict = { type: 'edit', theirs, sha, picture, imgSha: file?.sha || null };
+        p.dirty = true;
+        await put('scraps', p);
+        return false;
+      }
+      for (const k of FIELDS) if (base && p[k] === base[k]) p[k] = theirs[k];
+      p.sha = sha;
+      p.base = pick(theirs);
+      p.dirty = !!p.pic || [...FIELDS, 'by', 'tiktok', 'img'].some((k) => (p[k] || '') !== (theirs[k] || ''));
+      if (!p.dirty) p.updated = theirs.updated;
+      await put('scraps', p);
+      return FIELDS.some((k) => p[k] !== before[k]) && FIELDS.some((k) => p[k] !== theirs[k]);
+    }
+    const typeOf = (f) => (f.path.endsWith('gif') ? 'image/gif' : 'image/jpeg');
+
+    async function sync() {
+      if (!config || !db) return;
+      if (syncing) { syncAgain = true; return; }
+      const cfg = config;
+      // Stops part way if this device is disconnected or moved to another repository
+      const api = (path, options) => { if (config !== cfg) throw new SyncError('Stopped'); return gh(path, options, cfg); };
+      syncing = true;
+      paintSync();
+      let changed = false, combined = false;
+      try {
+        const { remote, images, inbox, isEmpty, truncated } = await openRepo(cfg);
+        const recent = (p) => p.pushedAt && Date.now() - p.pushedAt < RECENT;
+
+        const read = async (f) => {
+          try { return clean(JSON.parse(new TextDecoder().decode(await api(`/git/blobs/${f.sha}`, { raw: true })))); }
+          catch (e) { if (e instanceof SyntaxError) return null; throw e; }
+        };
+
+        // 0. Compare scraps deleted here with what is on GitHub
+        for (const g of [...graves.values()]) {
+          const f = remote.get(g.id);
+          if (g.done) {
+            if (Date.now() - g.done < RECENT) continue;
+            if (f && f.sha === g.sha) { g.done = 0; continue; } // still there: delete it again below
+            // Either long gone, or put back on another device
+            if (f || Date.now() - g.done > 5 * RECENT) { graves.delete(g.id); await drop('graves', g.id); }
+          } else if (f && f.sha !== g.sha && !recent(g)) {
+            const theirs = await read(f);
+            if (!graves.has(g.id)) continue; // undone while this was running
+            if (!theirs || theirs.id !== g.id || theirs.updated === g.sent) { g.sha = f.sha; continue; }
+            // Edited on another device after the version deleted here: put it back and ask
+            const back = { ...theirs, sha: f.sha, base: pick(theirs), dirty: false, conflict: { type: 'deletedHere' } };
+            scraps.set(g.id, back);
+            graves.delete(g.id);
+            await put('scraps', back);
+            await drop('graves', g.id);
+            changed = true;
+          }
+        }
+
+        // 1. Bring in anything new or changed
+        for (const [id, f] of remote) {
+          if (graves.has(id)) continue;
+          const mine = scraps.get(id);
+          if (mine?.conflict?.local) continue; // waiting for a choice made on this device
+          const seen = mine?.conflict?.type === 'edit' ? mine.conflict.sha : mine?.sha;
+          if (mine && (seen === f.sha || recent(mine))) continue;
+          const theirs = await read(f);
+          if (!theirs || theirs.id !== id || graves.has(id)) continue;
+          const now = scraps.get(id);
+          if (now?.dirty) { if (await reconcile(id, theirs, f.sha, images.get(id), api)) combined = true; }
+          else {
+            const next = { ...theirs, sha: f.sha, base: pick(theirs), dirty: false, imgSha: now?.imgSha || null };
+            if (now?.conflict) next.conflict = now.conflict;
+            scraps.set(id, next);
+            await put('scraps', next);
+          }
+          changed = true;
+        }
+        const have = new Set(await store('images', 'readonly', (s) => s.getAllKeys()));
+        for (const p of [...scraps.values()]) {
+          const f = images.get(p.id);
+          if (!p.img || p.pic || !f || (have.has(p.id) && (p.imgSha === f.sha || recent(p)))) continue;
+          const buf = await api(`/git/blobs/${f.sha}`, { raw: true });
+          const now = scraps.get(p.id);
+          if (!now || now.pic) continue;
+          await put('images', { id: p.id, buf, type: typeOf(f) });
+          forgetUrl(p.id);
+          now.imgSha = f.sha;
+          await put('scraps', now);
+          changed = true;
+        }
+
+        // Unpack anything sent by the iPhone shortcut. The id comes from the time it was sent, so two
+        // devices unpacking at once end up with one scrap, not two.
+        const unpacked = new Set();
+        for (const [stamp, f] of inbox) {
+          const id = `i${stamp}-in`;
+          if (!f.txt) continue; // the picture arrives first; wait for its details
+          if (!scraps.has(id) && !graves.has(id) && !remote.has(id)) {
+            try {
+              // Line 1 is the day, line 2 why it was kept, and the rest is the link or words
+              const [day, why = '', ...rest] = new TextDecoder().decode(await api(`/git/blobs/${f.txt.sha}`, { raw: true })).split(/\r?\n/);
+              const link = rest.join(' ').split(/\s+/).find(asUrl), words = rest.join('\n').trim();
+              const image = !link && f.jpg ? await readImage(new Blob([await api(`/git/blobs/${f.jpg.sha}`, { raw: true })], { type: 'image/jpeg' })) : null;
+              const fields = image ? { kind: 'image' } : link ? fieldsFor(link) : { kind: 'note', note: words || why.trim() };
+              if (image || link || fields.note) {
+                const full = { ...fields, ...(image || link ? { note: why.trim() } : {}), id, date: isDay(day) ? day : today() };
+                await addScrap({ ...full, base: pick(full) }, image, true);
+                lookUp(id);
+                changed = true;
+              }
+            } catch (e) {
+              if (e instanceof SyncError || e instanceof TypeError) throw e;
+              console.error(e); // unreadable picture: leave it in the inbox
+              continue;
+            }
+          }
+          unpacked.add(stamp);
+        }
+
+        // 2. Remove scraps that were deleted on another device
+        if (!truncated) {
+          for (const p of [...scraps.values()]) {
+            if (!p.sha || remote.has(p.id) || recent(p)) continue;
+            if (isEmpty) { Object.assign(p, { sha: null, dirty: true, pic: !!p.img }); await put('scraps', p); continue; }
+            if (p.id === openId) { heldBack = true; continue; } // it may be being edited right now
+            if (p.dirty) {
+              // Edited here but deleted elsewhere: keep it and ask
+              p.sha = null;
+              if (p.conflict) p.conflict.sha = null; else p.conflict = { type: 'deletedThere' };
+              p.pic = !!p.img;
+              await put('scraps', p);
+              changed = true;
+              continue;
+            }
+            scraps.delete(p.id);
+            await drop('scraps', p.id); await drop('images', p.id);
+            changed = true;
+          }
+        }
+
+        // 3. Send deletions, then new and edited scraps
+        for (const g of [...graves.values()]) {
+          if (g.done || !graves.has(g.id)) continue;
+          let removed = false;
+          if (g.sha && (remote.has(g.id) || recent(g))) {
+            // Naming the version means GitHub refuses if it has since been edited elsewhere
+            const res = await api(`/contents/scraps/${g.id}.json`, { method: 'DELETE', body: { message: 'Remove a scrap', sha: g.sha }, allow: [404, 409, 422] });
+            if (res.status === 409 || res.status === 422) { g.pushedAt = 0; syncAgain = true; continue; }
+            removed = true;
+          }
+          const pic = images.get(g.id);
+          if (pic && graves.has(g.id)) await api(`/contents/${pic.path}`, { method: 'DELETE', body: { message: 'Remove a picture', sha: pic.sha }, allow: [404, 409, 422] });
+          if (!graves.has(g.id)) { // undone while this was running
+            const p = scraps.get(g.id);
+            if (p && removed) { bringBack(p); await put('scraps', p); }
+            continue;
+          }
+          g.done = Date.now();
+          await put('graves', g);
+        }
+        for (const p of [...scraps.values()]) {
+          if (!p.dirty || p.conflict || !scraps.has(p.id)) continue;
+          if (p.img && p.pic) {
+            const rec = await get('images', p.id), there = p.pic === 'again' ? null : images.get(p.id);
+            const sha = rec && await gitSha(rec.buf);
+            if (rec && there?.sha !== sha) {
+              if (there && p.pic !== 'auto' && p.replacePic !== there.sha) {
+                // Another device has already added a different picture
+                const buf = await api(`/git/blobs/${there.sha}`, { raw: true });
+                const size = await createImageBitmap(new Blob([buf]));
+                await put('images', { id: p.id + '~theirs', buf, type: typeOf(there) });
+                forgetUrl(p.id + '~theirs');
+                p.conflict = { type: 'edit', sha: p.sha || null, picture: true, imgSha: there.sha,
+                  theirs: { ...clean(p), updated: 0, w: size.width, h: size.height, img: there.path.endsWith('gif') ? 'gif' : 'jpg' } };
+                await put('scraps', p);
+                changed = true;
+                continue;
+              }
+              const path = `images/${p.id}.${p.img}`;
+              const res = await api(`/contents/${path}`, { method: 'PUT', allow: [409, 422],
+                body: { message: 'Add an image', content: await toBase64(rec.buf), ...(there?.path === path ? { sha: there.sha } : {}) } });
+              if (!res.content && p.pic !== 'again') { syncAgain = true; continue; } // one just arrived: compare again next round
+              if (there && there.path !== path) await api(`/contents/${there.path}`, { method: 'DELETE', body: { message: 'Remove a picture', sha: there.sha }, allow: [404, 409, 422] });
+            }
+            Object.assign(p, { pic: false, imgSha: sha || null, replacePic: null });
+          }
+          if (!scraps.has(p.id) || p.conflict) continue; // deleted or changed while the picture was uploading
+          const file = clean(p);
+          if (!file) continue;
+          p.sent = { ...pick(file), updated: file.updated }; // in case GitHub saves it but the reply never arrives
+          const sent = p.sent;
+          await put('scraps', p);
+          const res = await api(`/contents/scraps/${p.id}.json`, {
+            method: 'PUT', allow: [409, 422],
+            body: { message: 'Save a scrap', content: await toBase64(JSON.stringify(file, null, 2)), ...(p.sha ? { sha: p.sha } : {}) },
+          });
+          if (!res.content) { p.pushedAt = 0; syncAgain = true; continue; } // changed elsewhere: compare again next round
+          const now = scraps.get(p.id);
+          if (!now) { // deleted while it was being sent
+            const g = graves.get(p.id);
+            if (g) { Object.assign(g, { sha: res.content.sha, pushedAt: Date.now(), done: 0 }); await put('graves', g); }
+            syncAgain = true;
+            continue;
+          }
+          Object.assign(now, { sha: res.content.sha, pushedAt: Date.now(), base: pick(sent), sent: null });
+          if (now.updated === sent.updated) now.dirty = false;
+          await put('scraps', now);
+          paintSync();
+        }
+        // Empty the inbox once each scrap is safely saved in its own file
+        for (const stamp of unpacked) {
+          const id = `i${stamp}-in`, f = inbox.get(stamp);
+          if (scraps.has(id) && !scraps.get(id).sha) continue;
+          for (const x of [f.jpg, f.txt]) if (x) await api(`/contents/${x.path}`, { method: 'DELETE', body: { message: 'Empty the inbox', sha: x.sha }, allow: [404, 409, 422] });
+        }
+        localStorage.setItem(LAST, Date.now());
+        syncFailed = false;
+        problem('');
+        return true;
+      } catch (e) {
+        if (config !== cfg) return false;
+        console.error(e);
+        syncFailed = true;
+        problem(e instanceof SyncError ? e.message : navigator.onLine ? "Couldn't reach GitHub. Your scraps are still saved on this device." : "You're offline. Your scraps are saved here and will sync later.");
+        return false;
+      } finally {
+        syncing = false;
+        if (changed && !$('view').open) render(); else paintSync();
+        if (combined) toast('Edits from two devices were combined.');
+        if (syncAgain) { syncAgain = false; syncSoon(4000); }
+      }
+    }
+    function syncSoon(ms = 1500) { clearTimeout(syncTimer); if (config) syncTimer = setTimeout(sync, ms); }
+    const problem = (t) => { $('syncProblem').textContent = t; $('syncProblem').hidden = !t; };
+
+    // Shows the last sync and what is still waiting, on the page and in the sync window
+    function paintSync() {
+      const waiting = [...scraps.values()].filter((p) => p.dirty && !p.conflict).length + [...graves.values()].filter((g) => !g.done).length;
+      const last = Number(localStorage.getItem(LAST));
+      const compare = conflicts().length;
+      const text = [
+        last ? 'Last synced ' + moment(last) : 'Not synced yet',
+        waiting ? `${waiting} ${waiting === 1 ? 'change' : 'changes'} waiting to sync` : compare ? '' : 'No changes waiting',
+      ].filter(Boolean).join(' · ');
+      const set = (node, t) => { if (node.textContent !== t) node.textContent = t; };
+      set($('syncBtn'), !config ? 'Local only · Set up sync' : syncing ? 'Syncing…' : syncFailed ? 'Sync problem · Details' : 'Sync settings');
+      set($('syncText'), config ? text : '');
+      set($('syncedText'), text);
+      set($('conflictBtn'), compare === 1 ? '1 scrap needs your choice' : `${compare} scraps need your choice`);
+      $('conflictBtn').hidden = !compare;
+      $('syncLine').hidden = doorClosed() || (!config && !compare);
+    }
+
+    let setupStep = 1;
+    // Accepts username/repository or the full web address
+    const repoFrom = (t) => t.trim().match(/^(?:https?:\/\/)?(?:www\.)?(?:github\.com\/)?([A-Za-z0-9-]+\/[A-Za-z0-9._-]+?)(?:\.git)?(?:[/?#].*)?$/)?.[1] || null;
+    function goToStep(n) {
+      setupStep = n;
+      const guide = n > 0; // 0 is the connected screen
+      $('setupTitle').textContent = guide ? 'Set up sync' : 'Sync';
+      $('setupForm').hidden = $('stepRow').hidden = !guide;
+      $('synced').hidden = $('syncedRow').hidden = guide;
+      for (const x of $('setupForm').querySelectorAll('[data-step]')) x.hidden = Number(x.dataset.step) !== n;
+      $('stepBack').hidden = n === 1;
+      $('connect').textContent = ['', "I've made it", 'Next', "I've copied the key", 'Connect'][n];
+      $('repoName').textContent = repoFrom($('repo').value) || 'your repository';
+      $('syncedRepo').textContent = config?.repo || '';
+      $('repo').removeAttribute('aria-invalid');
+      $('token').removeAttribute('aria-invalid');
+      (guide ? $('setupForm').querySelector(`[data-step="${n}"] h3`) : $('setupTitle')).focus();
+    }
+    function showSetup() {
+      if (config) $('repo').value = config.repo;
+      $('token').value = '';
+      if (!$('setup').open) $('setup').showModal();
+      paintSync();
+      goToStep(config ? 0 : setupStep || 1);
+    }
+    function wrong(field, text) { problem(text); field.setAttribute('aria-invalid', 'true'); field.focus(); }
+    $('syncBtn').onclick = showSetup;
+    $('setupClose').onclick = () => $('setup').close();
+    $('stepBack').onclick = () => { problem(''); goToStep(setupStep - 1); };
+    $('changeKey').onclick = () => { problem(''); goToStep(3); };
+    $('syncNow').onclick = async () => {
+      $('syncNow').disabled = true;
+      const ok = await sync();
+      $('syncNow').disabled = false;
+      if (ok) toast(conflicts().length ? 'Synced. Some scraps need your choice.' : 'Synced.');
+    };
+    $('setupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if ($('connect').disabled) return;
+      problem('');
+      const repo = repoFrom($('repo').value), token = $('token').value.trim();
+      if (setupStep > 1 && !repo) { if (setupStep > 2) goToStep(2); return wrong($('repo'), "That doesn't look like a GitHub repository. It should look like username/scraps-skydive."); }
+      if (setupStep < 4) return goToStep(setupStep + 1);
+      if (!/^[\x21-\x7e]+$/.test(token)) return wrong($('token'), 'Paste the key you copied from GitHub. It should have no spaces.');
+      const next = { repo, token };
+      $('connect').disabled = $('stepBack').disabled = true;
+      $('connect').textContent = 'Connecting…';
+      try {
+        await openRepo(next); // nothing here changes unless this works
+        config = null;
+        clearTimeout(syncTimer);
+        while (syncing) await new Promise((r) => setTimeout(r, 50));
+        const lastRepo = localStorage.getItem(CONFIG + '-last');
+        if (lastRepo && lastRepo !== repo) {
+          // A different repository: everything here needs sending again
+          for (const p of scraps.values()) {
+            Object.assign(p, { sha: null, base: null, sent: null, pushedAt: 0, dirty: true, pic: !!p.img, imgSha: null });
+            if (p.conflict?.type === 'edit') p.conflict.sha = null; else delete p.conflict;
+            await put('scraps', p);
+          }
+          localStorage.removeItem(LAST);
+        }
+        config = next;
+        localStorage.setItem(CONFIG, JSON.stringify(config));
+        localStorage.setItem(CONFIG + '-last', repo);
+        $('token').value = '';
+        const ok = await sync();
+        if (ok) { $('setup').close(); toast('Connected. This device is in sync.'); } else goToStep(0);
+      } catch (err) {
+        console.error(err);
+        wrong($('token'), err instanceof SyncError ? err.message : navigator.onLine ? "Couldn't reach GitHub. Try again in a moment." : "You're offline. Connect to the internet, then try again.");
+      } finally {
+        $('connect').disabled = $('stepBack').disabled = false;
+        if (setupStep === 4) $('connect').textContent = 'Connect';
+      }
+    });
+    $('disconnect').onclick = () => {
+      config = null;
+      localStorage.removeItem(CONFIG);
+      localStorage.removeItem(LAST);
+      clearTimeout(syncTimer);
+      syncFailed = false;
+      setupStep = 1;
+      problem('');
+      paintSync();
+      $('setup').close();
+      toast('Disconnected. Your scraps are still on this device.');
+    };
+
+    /* ---------- Backup file ---------- */
+
+    $('exportBtn').onclick = async () => {
+      const out = [];
+      for (const p of scraps.values()) {
+        const c = clean(p);
+        if (p.img) {
+          const rec = await get('images', p.id);
+          if (!rec) continue;
+          c.image = `data:${rec.type};base64,` + await toBase64(rec.buf);
+        }
+        out.push(c);
+        // Back up the other version too, as its own scrap
+        if (p.conflict?.theirs) {
+          const rec = p.conflict.theirs.img && await get('images', p.conflict.picture ? p.id + '~theirs' : p.id);
+          out.push({ ...p.conflict.theirs, id: newId(), ...(rec ? { image: `data:${rec.type};base64,` + await toBase64(rec.buf) } : {}) });
+        }
+      }
+      const a = el('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ scraps: out })], { type: 'application/json' }));
+      a.download = `scraps-skydive-backup-${today()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    };
+    $('importBtn').onclick = () => $('importFile').click();
+    $('importFile').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      e.target.value = '';
+      if (f) { await importBackup(f); $('setup').close(); }
+    });
+    async function importBackup(file) {
+      try {
+        const data = JSON.parse(await file.text());
+        let n = 0;
+        for (const raw of data.scraps || data.pins) {
+          const p = clean(raw);
+          if (!p || scraps.has(p.id)) continue;
+          if (p.img) {
+            const m = String(raw.image).match(/^data:(image\/(?:jpeg|gif));base64,([A-Za-z0-9+/=]+)$/);
+            if (!m) continue;
+            await put('images', { id: p.id, buf: Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0)).buffer, type: m[1] });
+          }
+          p.pic = !!p.img;
+          if (graves.has(p.id)) p.pushedAt = Date.now(); // GitHub may still list the deleted copy
+          await saveScrap(p);
+          n++;
+        }
+        render();
+        toast(n ? `${n} ${n === 1 ? 'scrap' : 'scraps'} loaded.` : 'Those scraps are already here.');
+      } catch (e) { console.error(e); toast("That file isn't a scraps backup."); }
+    }
+
+    $('bookmarklet').href = `javascript:void open('${location.origin}${location.pathname}?add='+encodeURIComponent(location.href))`;
+    $('bookmarklet').onclick = (e) => { e.preventDefault(); toast('Drag this to your bookmarks bar.'); };
+
+    /* ---------- Start ---------- */
+
+    (async () => {
+      try { db = await openDb(); } catch (e) {
+        console.error(e);
+        $('board').append(el('p', 'problem', "This browser isn't letting the page save anything. Private browsing windows often block it."));
+        return;
+      }
+      await loadAll();
+      // Clear out pictures left behind by deleted scraps (kept until now so Undo works)
+      for (const id of await store('images', 'readonly', (s) => s.getAllKeys())) if (!scraps.has(id) && !(id.endsWith('~theirs') && scraps.get(id.slice(0, -7))?.conflict?.picture)) await drop('images', id);
+      lastWidth = $('board').clientWidth;
+      render();
+      if (config) sync();
+      document.addEventListener('visibilitychange', async () => {
+        if (document.visibilityState !== 'visible' || syncing || document.querySelector('dialog[open]') || !$('kept').hidden) return;
+        await loadAll();
+        render();
+        sync();
+      });
+      // ?add=<link or words> fills in the box. The laptop bookmark uses this.
+      const add = new URLSearchParams(location.search).get('add');
+      if (add) {
+        if (doorClosed()) { localStorage.setItem(OPENED, '1'); render(); }
+        history.replaceState(null, '', location.pathname);
+        $('addText').value = add;
+        $('addText').focus();
+      }
+    })();
+  </script>
+</body>
+</html>
