@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
   <style>
-    /* Aimee's own handwriting, for captions and notes. Characters it lacks (numbers, dashes, &) fall back to Nanum Pen Script. */
+    /* Aimee's own handwriting, for the title, headings, captions and notes. Characters it lacks (numbers, dashes, &) fall back to Nanum Pen Script. */
     @font-face { font-family: "Aimee Handwriting"; src: url("fonts/aimee-handwriting.ttf") format("truetype"); font-display: swap; size-adjust: 170%; ascent-override: 59%; descent-override: 0%; line-gap-override: 0%; }
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
@@ -60,7 +60,7 @@
     .nav-name { font-size: 15px; font-weight: 500; text-decoration: none; }
     nav, nav .nav-links { flex-wrap: nowrap !important; }
     nav .nav-links { flex: none !important; list-style: none; }
-    .book { flex: 1; font-family: 'Nanum Pen Script', cursive; font-weight: 400; font-size: 32px; line-height: 1; padding: 6px 12px 0; }
+    .book { flex: 1; font-family: "Aimee Handwriting", 'Nanum Pen Script', cursive; letter-spacing: -0.07em; font-weight: 400; font-size: 32px; line-height: 1; padding: 6px 12px 0; }
 
     .btn {
       min-height: 40px; padding: 0 14px; border: 1px solid var(--border); border-radius: 8px;
@@ -131,7 +131,7 @@
     .tile.end b { font-weight: 400; font-size: 32px; }
 
     .empty { position: relative; min-height: 60vh; padding: 2.5rem; color: var(--ink); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 1rem; background: var(--print); box-shadow: 0 3px 9px rgba(40,25,10,0.28); margin-top: 14px; }
-    .empty h1 { font-family: 'Nanum Pen Script', cursive; font-weight: 400; font-size: clamp(42px, 7vw, 76px); line-height: 0.95; }
+    .empty h1 { font-family: "Aimee Handwriting", 'Nanum Pen Script', cursive; letter-spacing: -0.07em; font-weight: 400; font-size: clamp(42px, 7vw, 76px); line-height: 0.95; }
     .empty p { max-width: 46ch; }
     .empty .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     body.dropping .board { outline: 4px dashed var(--green); outline-offset: -2px; }

@@ -356,6 +356,14 @@
       opacity: 1;
       transform: translateY(0);
   }
+
+    /* Aimee's own handwriting, for the New Year title and the Now card titles. Characters it lacks (numbers, dashes, &) fall back to Inter. */
+    @font-face { font-family: "Aimee Handwriting"; src: url("fonts/aimee-handwriting.ttf") format("truetype"); font-display: swap; size-adjust: 170%; ascent-override: 59%; descent-override: 0%; line-gap-override: 0%; }
+    .now-card-title, .greeting-newyear .greeting-title { font-family: "Aimee Handwriting", 'Inter', sans-serif; letter-spacing: -0.07em; }
+    .now-card-title { font-size: 20px; line-height: 1.15; }
+    .greeting-newyear .greeting-title { padding: 0.1em 0.1em 0.1em 0; }
+    /* One solid gold in dark mode; light mode stays silver */
+    :root[data-theme="dark"] .greeting-newyear .greeting-title { background-image: none; background-color: #bb953d; }
   </style>
   <script src="theme-toggle.js"></script>
   <link rel="stylesheet" href="handwriting.css" />
@@ -418,7 +426,7 @@
         </button>
       </div>
       <div class="greeting-newyear">
-        <h2 class="greeting-title greeting-title-silver" data-fill="0.55">Happy New Year!</h2>
+        <h2 class="greeting-title greeting-title-silver" data-fill="0.55">HAPPY NEW YEAR!</h2>
         <img class="greeting-photo" src="images/happy-new-year-2027.jpg" width="1600" height="1067" alt="&quot;let's do serious faces&quot; - Aimee" loading="lazy" />
       </div>
     </section>
