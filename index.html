@@ -199,8 +199,73 @@
     .nav-links a { font-size: 13px; color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
     .nav-links a:hover { color: var(--sage); }
     .hero { position: relative; margin-bottom: 3.5rem; }
-    .hero-photo-wrap { position: relative; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 12px; isolation: isolate; }
-    .hero-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    /* Instant print. The tape and photo tilt with the paper. */
+    .hero-print {
+      position: relative;
+      justify-self: center;
+      width: min(93%, 320px);
+      min-width: 0;
+      margin-top: 10px;
+      padding: min(3.8%, 12px) min(3.8%, 12px) min(14%, 44px);
+      background: #fffff9;
+      border-radius: 2px;
+      box-shadow: inset 0 0 0 1px #48372414, 1px 2px 2px #422f2020, 2px 9px 16px #422f2029;
+      transform: rotate(3.5deg);
+    }
+    .hero-photo-wrap {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .hero-photo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    /* Two sets of translucent sage stripes make the checks on the washi tape. */
+    .hero-print::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      width: 43%;
+      height: 10%;
+      left: 28.5%;
+      top: -4.5%;
+      transform: rotate(-10deg);
+      background-color: #e6e4c6eb;
+      background-image:
+        linear-gradient(90deg, #75906473 50%, transparent 50%),
+        linear-gradient(#75906473 50%, transparent 50%);
+      background-size: 12px 12px;
+      opacity: .90;
+      clip-path: polygon(1% 3%, 100% 0, 98% 15%, 100% 33%, 98% 52%, 100% 74%, 99% 100%, 0 98%, 2% 81%, 0 65%, 2% 48%, 0 20%);
+      pointer-events: none;
+    }
+    :root[data-theme="dark"] .hero-print {
+      background: #000000;
+      isolation: isolate;
+      box-shadow: 0 0 13px #e9b74e35, 2px 9px 16px #0006;
+    }
+    /* The black center leaves just the outer 1px of the gold foil showing. */
+    :root[data-theme="dark"] .hero-print::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -1px;
+      padding: 1px;
+      border-radius: 3px;
+      pointer-events: none;
+      background:
+        linear-gradient(#000, #000) content-box,
+        radial-gradient(circle at 1px 2px, #fffce5 0.6px, transparent 1.2px) 0 0 / 5px 7px,
+        radial-gradient(circle at 3px 1px, #fff4b5 0.5px, transparent 1.1px) 0 0 / 7px 4px,
+        radial-gradient(circle at 2px 3px, #895519ad 0.6px, transparent 1.2px) 0 0 / 4px 5px,
+        linear-gradient(135deg, #ad7928, #ffe89f 17%, #cb9130 35%, #fff2b1 54%, #b77d25 73%, #ffdc7a 90%, #c68d32);
+    }
     .name-swap .sage { color: var(--sage); }
     .name-swap .grow { display: inline-block; vertical-align: bottom; overflow: hidden; white-space: nowrap; max-width: 0; opacity: 0; transition: max-width 0.6s ease, opacity 0.4s ease; }
     .name-swap.named .grow { max-width: 2em; opacity: 1; transition: max-width 1.5s ease, opacity 0.5s ease 0.5s; }
@@ -209,7 +274,6 @@
       .name-swap .grow, .name-swap.named .grow, .name-swap.named:hover .grow { max-width: 2em; opacity: 1; transition: none; }
     }
     .hero-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
-    .hero-photo { width: 100%; aspect-ratio: 1/1; object-fit: cover; object-position: center top; border-radius: 12px; }
     .hero-text { display: flex; flex-direction: column; gap: 1rem; }
     .location-bubble {
       display: inline-flex; align-items: center; gap: 6px;
@@ -335,7 +399,6 @@
     .footer-links a:hover { color: var(--sage); }
     @media (max-width: 560px) {
       .hero-layout { grid-template-columns: 1fr; }
-      .hero-photo-wrap { aspect-ratio: 4 / 3; }
       .now-layout { grid-template-columns: minmax(0, 1fr); }
       .now-embed iframe { height: 352px; }
       /* minmax(0, 1fr): the three cards always share the screen width equally and never push the page wider */
@@ -397,22 +460,24 @@
           <h1 class="typewriter-line" data-nosnippet>Hi, I'm Aimee, and I am <span class="typewriter" data-words='["building a corner of the internet that&#39;s actually mine.", "the daughter of hardworking immigrants.", "Central Valley Grown.", "a UCLA Stats grad.", "an ex-consultant working at a tech startup.", "definitely drinking coconut water right now.",  "a math tutor.", "a pianist.", "happy you&#39;re here!"]' data-links='{"a math tutor": "tutoring", "a pianist": "https://youtu.be/m79adbRyPMc?si=fe9FTtP1mb2oJG4A"}'>building a corner of the internet that's actually mine.</span></h1>
           <p> Social media should be about connection and creativity, not ads and algorithms. Building what my ideal social media looks like, one digital footprint at a time. </p>
         </div>
-        <div class="hero-photo-wrap">
-          <img src="images/tir-aimee-xu-square.jpg" alt="Aimee Xu eating tiramisu" class="hero-photo" />
-          <svg class="holiday-lights" viewBox="0 0 680 48" preserveAspectRatio="none" aria-hidden="true">
-            <path class="lights-wire" d="M0 8 C75 34 120 4 190 16 S305 34 365 14 S485 4 545 21 S625 34 680 12" />
-            <g class="holiday-bulb red" style="--light-delay: 0s" transform="translate(30 17)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
-            <g class="holiday-bulb gold" style="--light-delay: .4s" transform="translate(88 25)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
-            <g class="holiday-bulb green" style="--light-delay: .8s" transform="translate(148 15)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
-            <g class="holiday-bulb warm" style="--light-delay: 1.2s" transform="translate(208 17)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
-            <g class="holiday-bulb red" style="--light-delay: .2s" transform="translate(268 24)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
-            <g class="holiday-bulb gold" style="--light-delay: .6s" transform="translate(328 25)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
-            <g class="holiday-bulb green" style="--light-delay: 1s" transform="translate(390 10)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
-            <g class="holiday-bulb warm" style="--light-delay: 1.4s" transform="translate(450 8)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
-            <g class="holiday-bulb red" style="--light-delay: .3s" transform="translate(510 14)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
-            <g class="holiday-bulb gold" style="--light-delay: .7s" transform="translate(570 24)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
-            <g class="holiday-bulb green" style="--light-delay: 1.1s" transform="translate(630 26)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
-          </svg>
+        <div class="hero-print">
+          <div class="hero-photo-wrap">
+            <img src="images/tir-aimee-xu-square.jpg" alt="Aimee Xu eating tiramisu" class="hero-photo" />
+            <svg class="holiday-lights" viewBox="0 0 680 48" preserveAspectRatio="none" aria-hidden="true">
+              <path class="lights-wire" d="M0 8 C75 34 120 4 190 16 S305 34 365 14 S485 4 545 21 S625 34 680 12" />
+              <g class="holiday-bulb red" style="--light-delay: 0s" transform="translate(30 17)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
+              <g class="holiday-bulb gold" style="--light-delay: .4s" transform="translate(88 25)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
+              <g class="holiday-bulb green" style="--light-delay: .8s" transform="translate(148 15)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
+              <g class="holiday-bulb warm" style="--light-delay: 1.2s" transform="translate(208 17)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
+              <g class="holiday-bulb red" style="--light-delay: .2s" transform="translate(268 24)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
+              <g class="holiday-bulb gold" style="--light-delay: .6s" transform="translate(328 25)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
+              <g class="holiday-bulb green" style="--light-delay: 1s" transform="translate(390 10)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
+              <g class="holiday-bulb warm" style="--light-delay: 1.4s" transform="translate(450 8)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
+              <g class="holiday-bulb red" style="--light-delay: .3s" transform="translate(510 14)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
+              <g class="holiday-bulb gold" style="--light-delay: .7s" transform="translate(570 24)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
+              <g class="holiday-bulb green" style="--light-delay: 1.1s" transform="translate(630 26)"><path class="bulb-lead" d="M0 -5v5"/><path class="bulb-glass" d="M0 0C-4 0-5 5-3 8L0 11 3 8C5 5 4 0 0 0Z"/></g>
+            </svg>
+          </div>
         </div>
       </div>
     </section>
